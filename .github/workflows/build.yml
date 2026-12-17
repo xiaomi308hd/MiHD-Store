@@ -1,3 +1,4 @@
+
 name: Build MiHD Store APK
 
 on:
@@ -20,11 +21,22 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -type f -name sdkmanager | sort -V | tail -n 1)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Không tìm thấy Android SDK Manager"
+            exit 1
+          fi
+
+          yes | "$SDKMANAGER" --licenses || true
+
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -33,8 +45,8 @@ jobs:
 
       - name: Extract project
         run: |
-          mkdir project
-          unzip MiHD-Store-AndroidTV.zip -d project
+          mkdir -p project
+          unzip -o MiHD-Store-AndroidTV.zip -d project
 
       - name: Build APK
         working-directory: project
