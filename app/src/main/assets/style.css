@@ -10,3 +10,39 @@ body{padding:22px 4.5vw 30px;position:relative}.ambient{position:fixed;inset:-25
 .app-card{flex:0 0 190px;min-height:210px;background:linear-gradient(145deg,rgba(34,39,59,.94),rgba(20,24,39,.95));border:1px solid #ffffff12;border-radius:18px;overflow:hidden;transition:transform .22s,border .22s,box-shadow .22s;outline:none;display:flex;flex-direction:column}.app-card:focus,.app-card.selected{transform:scale(1.045);border:2px solid #fff;box-shadow:0 0 0 2px var(--accent),0 12px 35px #0009;z-index:2}.thumb{height:112px;background:#22283a;display:grid;place-items:center;padding:12px}.thumb img{width:100%;height:100%;object-fit:contain;border-radius:12px}.app-info{padding:12px;display:flex;flex-direction:column;gap:5px;flex:1}.app-name{font-size:15px;font-weight:700;line-height:1.35}.app-sub{font-size:11px;color:#aeb5c7;line-height:1.4}.app-size{color:#fbbf24;font-size:11px;font-weight:700;margin-top:auto}
 .loading,.empty{padding:70px;text-align:center;color:#bdc3d4}.detail{position:fixed;inset:0;z-index:10;background:#050711d9;display:grid;place-items:center;padding:30px}.detail-panel{width:min(720px,90vw);padding:28px;border-radius:24px;background:#1b2032;border:1px solid #ffffff2b;display:flex;gap:25px;align-items:center;position:relative}.detail-panel img{width:190px;height:150px;object-fit:contain}.detail-panel small{color:#fbbf24;letter-spacing:1px}.detail-panel h2{font-size:27px}.detail-close{position:absolute;right:15px;top:12px;background:transparent;border:0;color:white;font-size:28px}footer{text-align:center;color:#747d94;font-size:11px;padding:24px}
 @media(max-width:900px){body{padding:12px}.topbar{gap:8px}.brand{font-size:15px;padding:6px}.nav button{padding:10px;font-size:11px}.hero{min-height:240px}.hero-art{height:190px}.app-card{flex-basis:155px}.thumb{height:90px}}
+
+/* MiHD Store refreshed brand identity */
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #170800;
+  box-shadow: 0 0 20px rgba(255,145,0,.55);
+}
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.hero-art.banner-art {
+  width: 44%;
+  height: 285px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: rgba(25,8,0,.18);
+}
+.hero-art.banner-art img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 18px;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+@media(max-width:900px) {
+  .hero-art.banner-art { height: 190px; width: 42%; }
+}
