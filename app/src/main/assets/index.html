@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>MiHD Store</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="ambient" id="ambient"></div>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">M</div><span>MiHD <b>Store</b></span></div>
+  <nav id="nav" class="nav" aria-label="Danh mục"></nav>
+  <button id="searchToggle" class="round" aria-label="Tìm kiếm">⌕</button>
+  <button id="searchClose" class="round hidden" aria-label="Đóng tìm kiếm">×</button>
+</header>
+<section class="hero" id="hero">
+  <div class="hero-copy"><div class="eyebrow">KHO ỨNG DỤNG ANDROID TV</div><h1>MiHD Store</h1>
+    <p>Khám phá và cài đặt ứng dụng yêu thích trên TV của bạn.</p>
+    <div class="hero-meta" id="heroMeta">Ứng dụng được cập nhật từ Store Main</div>
+    <div class="hero-actions"><button id="heroInstall" class="primary">↓ Cài đặt</button><button id="heroDetails" class="secondary">ⓘ Chi tiết</button></div>
+  </div>
+  <div class="hero-art"><img src="mihd_store_icon.png" alt="MiHD Store logo"></div>
+</section>
+<div class="search-wrap hidden" id="searchWrap"><input id="search" type="search" placeholder="Tìm ứng dụng..." autocomplete="off"></div>
+<main id="content"><div class="loading">Đang tải danh sách ứng dụng…</div></main>
+<div class="detail hidden" id="detail"><div class="detail-panel"><button class="detail-close" id="detailClose">×</button><img id="detailImage"><div><small>THÔNG TIN ỨNG DỤNG</small><h2 id="detailName"></h2><p id="detailCategory"></p><button class="primary" id="detailInstall">↓ Cài đặt</button></div></div></div>
+<footer>MiHD Store · Kho ứng dụng dành cho Android TV</footer>
+<script src="app.js"></script></body></html>
