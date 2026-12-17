@@ -60,6 +60,16 @@ class MainActivity : Activity() {
 
     inner class StoreBridge {
         @JavascriptInterface
+        fun getAppsJson(): String {
+            return try {
+                assets.open("apps.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } catch (e: Exception) {
+                val message = "Không thể đọc assets/apps.json: " + (e.message ?: e.javaClass.simpleName)
+                """{"__loadError":${org.json.JSONObject.quote(message)}}"""
+            }
+        }
+
+        @JavascriptInterface
         fun installApk(url: String) {
             runOnUiThread {
                 try {

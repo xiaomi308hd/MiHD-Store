@@ -19,5 +19,24 @@ $("searchClose").onclick=()=>{$("searchWrap").classList.add("hidden");$("searchT
 $("search").addEventListener("input",e=>searchApps(e.target.value.toLowerCase().trim()));
 window.mihdBack=()=>{if(!$("detail").classList.contains("hidden"))closeDetail();else if(!$("searchWrap").classList.contains("hidden"))$("searchClose").click();else nav.querySelector("button")?.focus()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"||e.key==="Backspace"){if(!$("detail").classList.contains("hidden"))closeDetail()}});
-async function load(){try{let r=await fetch("apps.json",{cache:"no-store"});if(!r.ok)throw Error(r.status);appData=await r.json();if(!Array.isArray(appData))throw Error("invalid data");makeNav();render(appData)}catch(e){content.innerHTML='<div class="empty">Không tải được apps.json. Hãy kiểm tra dữ liệu trong assets.</div>'}}
+function load(){
+  try {
+    // Android WebView opens this page from file:///android_asset.
+    // Read the bundled JSON through the native bridge to avoid file:// CORS restrictions.
+    if (!window.MiHD || typeof window.MiHD.getAppsJson !== "function") {
+      throw new Error("Không tìm thấy cầu nối Android MiHD.getAppsJson()");
+    }
+    const raw = window.MiHD.getAppsJson();
+    if (!raw) throw new Error("Android không trả về dữ liệu apps.json");
+    appData = JSON.parse(raw);
+    if (!Array.isArray(appData)) {
+      throw new Error(appData && appData.__loadError ? appData.__loadError : "apps.json không có cấu trúc mảng");
+    }
+    makeNav();
+    render(appData);
+  } catch (e) {
+    console.error("MiHD Store data load failed:", e);
+    content.innerHTML = '<div class="empty">Không đọc được dữ liệu ứng dụng: ' + safe(e.message || e) + '</div>';
+  }
+}
 load();
