@@ -25,10 +25,6 @@
     <h1 id="heroTitle">MiHD Store</h1>
     <p id="heroDescription">Khám phá và cài đặt ứng dụng yêu thích trên TV của bạn.</p>
     <div class="hero-meta" id="heroMeta">Ứng dụng được cập nhật từ Store Main</div>
-    <div class="hero-actions">
-      <button id="heroInstall" class="primary" tabindex="0">↓ Cài đặt</button>
-      <button id="heroDetails" class="secondary" tabindex="0">ⓘ Chi tiết</button>
-    </div>
   </div>
   <div class="hero-art">
     <div class="hero-banner"></div>
@@ -42,18 +38,20 @@
 
 <main id="content"><div class="loading">Đang tải danh sách ứng dụng…</div></main>
 
-<div class="detail hidden" id="detail">
-  <div class="detail-panel">
-    <button class="detail-close" id="detailClose" tabindex="0">×</button>
-    <img id="detailImage" alt="">
-    <div>
-      <small>THÔNG TIN ỨNG DỤNG</small>
-      <h2 id="detailName"></h2>
-      <p id="detailCategory"></p>
-      <button class="primary" id="detailInstall" tabindex="0">↓ Cài đặt</button>
+<section class="download-overlay hidden" id="downloadOverlay" aria-live="polite">
+  <div class="download-panel">
+    <div class="download-kicker">MIHD STORE · TẢI ỨNG DỤNG</div>
+    <h2 id="downloadName">Đang tải ứng dụng</h2>
+    <div class="download-status" id="downloadStatus">Đang khởi tạo tải xuống…</div>
+    <div class="download-progress-track"><div id="downloadBar" class="download-progress-bar"></div></div>
+    <div class="download-stats">
+      <strong id="downloadPercent">0%</strong>
+      <span id="downloadBytes">Đang kết nối máy chủ</span>
     </div>
+    <button id="downloadCancel" class="download-cancel" tabindex="0">Hủy tải</button>
   </div>
-</div>
+</section>
+
 <div id="toast" class="toast" role="status"></div>
 <footer>MiHD Store · Kho ứng dụng dành cho Android TV</footer>
 <script src="app.js"></script>

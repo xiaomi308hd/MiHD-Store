@@ -1,8 +1,9 @@
 let appData = [];
-let currentApp = null;
 let activeCard = null;
-let currentFlatIndex = 0;
-let searchMode = false;
+let visibleSections = [];
+let selectedCategoryIndex = null;
+let activeDownloadId = -1;
+let downloadPollTimer = null;
 
 const $ = id => document.getElementById(id);
 const nav = $("nav");
@@ -11,18 +12,12 @@ const ambient = $("ambient");
 const heroImage = $("heroImage");
 
 const palettes = [
-  ["245,158,11", "124,58,237"],
-  ["34,211,238", "59,130,246"],
-  ["236,72,153", "124,58,237"],
-  ["16,185,129", "6,182,212"],
-  ["249,115,22", "217,70,239"],
-  ["99,102,241", "6,182,212"],
-  ["20,184,166", "14,116,144"],
-  ["244,114,182", "147,51,234"],
+  ["245,158,11", "124,58,237"], ["34,211,238", "59,130,246"],
+  ["236,72,153", "124,58,237"], ["16,185,129", "6,182,212"],
+  ["249,115,22", "217,70,239"], ["99,102,241", "6,182,212"],
+  ["20,184,166", "14,116,144"], ["244,114,182", "147,51,234"],
   ["251,191,36", "79,70,229"]
 ];
-
-let visibleSections = [];
 
 function safe(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -32,108 +27,187 @@ function safe(value) {
 
 function setGlow(index) {
   const p = palettes[Math.abs(index) % palettes.length];
-  ambient.style.background =
-    `radial-gradient(ellipse at 20% 5%,rgba(${p[0]},.34),transparent 30%),
-     radial-gradient(ellipse at 78% 8%,rgba(${p[1]},.43),transparent 34%),
-     radial-gradient(ellipse at 50% 45%,rgba(${p[0]},.13),transparent 34%)`;
+  ambient.style.setProperty("--glow-a", p[0]);
+  ambient.style.setProperty("--glow-b", p[1]);
   document.documentElement.style.setProperty("--accent", `rgb(${p[1]})`);
-  document.documentElement.style.setProperty("--accent-rgb", p[1]);
 }
 
 function updateHero(app, category, index) {
   if (!app) return;
-  currentApp = app;
-  currentFlatIndex = index;
   setGlow(index);
-
-  $("hero").classList.add("changing");
   $("heroTitle").textContent = app.name || "Ứng dụng";
-  $("heroDescription").textContent = app.description || category || "Ứng dụng Android TV";
+  $("heroDescription").textContent =
+    app.description || app.detail || `Ứng dụng thuộc danh mục ${category || "MiHD Store"}`;
   $("heroMeta").textContent = category || "Ứng dụng từ MiHD Store";
 
-  if (heroImage) {
-    const nextImage = app.thumbnail || "";
-    if (heroImage.getAttribute("src") !== nextImage) {
-      heroImage.classList.add("fade-out");
-      window.setTimeout(() => {
-        heroImage.src = nextImage;
-        heroImage.alt = app.name || "Ảnh ứng dụng";
-        heroImage.onload = () => heroImage.classList.remove("fade-out");
-        heroImage.onerror = () => {
-          heroImage.classList.remove("fade-out");
-          heroImage.classList.add("image-missing");
-          heroImage.removeAttribute("src");
-        };
-        if (heroImage.complete && heroImage.naturalWidth > 0) {
-          heroImage.classList.remove("fade-out", "image-missing");
-        }
-      }, 100);
-    } else {
-      heroImage.classList.remove("fade-out", "image-missing");
-    }
-  }
-
-  $("heroInstall").onclick = () => install(app);
-  $("heroDetails").onclick = () => showDetail(app, category);
-  $("hero").classList.remove("changing");
-}
-
-function install(app) {
-  if (!app || !app.file) {
-    toast("Ứng dụng này chưa có liên kết tải APK.");
-    return;
-  }
-  if (window.MiHD && typeof window.MiHD.installApk === "function") {
-    window.MiHD.installApk(app.file);
-  } else {
-    window.open(app.file, "_blank");
+  const nextImage = app.thumbnail || "";
+  if (heroImage && heroImage.getAttribute("src") !== nextImage) {
+    heroImage.classList.add("fade-out");
+    const assignImage = () => {
+      heroImage.onload = () => heroImage.classList.remove("fade-out", "image-missing");
+      heroImage.onerror = () => {
+        heroImage.classList.remove("fade-out");
+        heroImage.classList.add("image-missing");
+        heroImage.removeAttribute("src");
+      };
+      heroImage.src = nextImage;
+      if (heroImage.complete && heroImage.naturalWidth > 0) {
+        heroImage.classList.remove("fade-out", "image-missing");
+      }
+    };
+    window.requestAnimationFrame(assignImage);
+  } else if (heroImage) {
+    heroImage.classList.remove("fade-out", "image-missing");
   }
 }
 
 function toast(message) {
   const el = $("toast");
-  if (!el) { alert(message); return; }
+  if (!el) return;
   el.textContent = message;
   el.classList.add("show");
   clearTimeout(window.__mihdToastTimer);
-  window.__mihdToastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  window.__mihdToastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
-function showDetail(app, category) {
-  if (!app) return;
-  currentApp = app;
-  $("detailImage").src = app.thumbnail || "";
-  $("detailName").textContent = app.name || "";
-  $("detailCategory").textContent = category || "";
-  $("detailInstall").onclick = () => install(app);
-  $("detail").classList.remove("hidden");
-  $("detailClose").focus();
+function showDownloadOverlay(app) {
+  $("downloadName").textContent = app.name || "Ứng dụng";
+  $("downloadStatus").textContent = "Đang khởi tạo tải xuống…";
+  $("downloadPercent").textContent = "0%";
+  $("downloadBar").style.width = "0%";
+  $("downloadBytes").textContent = "Đang kết nối máy chủ";
+  $("downloadOverlay").classList.remove("hidden");
+  $("downloadCancel").focus();
 }
 
-function closeDetail() {
-  $("detail").classList.add("hidden");
+function hideDownloadOverlay() {
+  $("downloadOverlay").classList.add("hidden");
   if (activeCard && document.contains(activeCard)) activeCard.focus();
-  else nav.querySelector("button")?.focus();
 }
 
-$("detailClose").addEventListener("click", closeDetail);
+function formatBytes(bytes) {
+  if (!bytes || bytes < 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  let value = bytes, unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return `${value.toFixed(unit ? 1 : 0)} ${units[unit]}`;
+}
 
-function focusCategory(index) {
-  const section = visibleSections[index];
-  if (!section) return;
-  const first = section.querySelector(".app-card");
-  if (first) {
-    first.focus();
-    first.scrollIntoView({ behavior: "smooth", block: "nearest" });
+function startDownload(app) {
+  if (!app || !app.file) {
+    toast("Ứng dụng này chưa có liên kết tải APK.");
+    return;
+  }
+  if (!window.MiHD || typeof window.MiHD.startDownload !== "function") {
+    toast("Chức năng tải xuống chưa sẵn sàng. Hãy cập nhật APK MiHD Store.");
+    return;
+  }
+  if (activeDownloadId !== -1) {
+    toast("Đang có một lượt tải xuống. Vui lòng chờ hoàn tất.");
+    return;
+  }
+
+  showDownloadOverlay(app);
+  try {
+    const id = Number(window.MiHD.startDownload(String(app.file)));
+    if (!Number.isFinite(id) || id < 0) {
+      $("downloadStatus").textContent = "Không thể bắt đầu tải xuống.";
+      $("downloadBytes").textContent = "Kiểm tra kết nối mạng hoặc liên kết APK.";
+      $("downloadCancel").textContent = "Đóng";
+      return;
+    }
+    activeDownloadId = id;
+    $("downloadCancel").textContent = "Hủy tải";
+    pollDownload();
+    downloadPollTimer = window.setInterval(pollDownload, 500);
+  } catch (error) {
+    $("downloadStatus").textContent = "Lỗi khi bắt đầu tải.";
+    $("downloadBytes").textContent = error.message || String(error);
   }
 }
 
-function makeNav(data) {
+function pollDownload() {
+  if (activeDownloadId < 0 || !window.MiHD) return;
+  try {
+    const raw = window.MiHD.getDownloadStatus(activeDownloadId);
+    const state = JSON.parse(raw || "{}");
+    const progress = Math.max(0, Math.min(100, Number(state.progress || 0)));
+    $("downloadPercent").textContent = state.total > 0 ? `${progress}%` : "…";
+    $("downloadBar").style.width = `${progress}%`;
+
+    if (state.total > 0) {
+      $("downloadBytes").textContent =
+        `${formatBytes(state.downloaded)} / ${formatBytes(state.total)}`;
+    } else {
+      $("downloadBytes").textContent = formatBytes(state.downloaded || 0);
+    }
+
+    if (state.status === "RUNNING" || state.status === "PENDING" || state.status === "PAUSED") {
+      $("downloadStatus").textContent =
+        state.status === "PAUSED" ? "Tải xuống đang tạm dừng…" : "Đang tải ứng dụng…";
+    } else if (state.status === "SUCCESSFUL") {
+      $("downloadPercent").textContent = "100%";
+      $("downloadBar").style.width = "100%";
+      $("downloadStatus").textContent = "Tải hoàn tất · Đang mở trình cài đặt Android…";
+      $("downloadBytes").textContent = formatBytes(state.total || state.downloaded);
+      clearInterval(downloadPollTimer);
+      downloadPollTimer = null;
+      activeDownloadId = -1;
+      window.setTimeout(hideDownloadOverlay, 1800);
+    } else if (state.status === "FAILED") {
+      clearInterval(downloadPollTimer);
+      downloadPollTimer = null;
+      activeDownloadId = -1;
+      $("downloadStatus").textContent = "Tải ứng dụng thất bại.";
+      $("downloadBytes").textContent = `Mã lỗi: ${state.reason ?? "không xác định"}`;
+      $("downloadCancel").textContent = "Đóng";
+    }
+  } catch (error) {
+    $("downloadStatus").textContent = "Đang kiểm tra tiến trình tải…";
+  }
+}
+
+$("downloadCancel").addEventListener("click", () => {
+  if (activeDownloadId >= 0 && window.MiHD?.cancelDownload) {
+    window.MiHD.cancelDownload(activeDownloadId);
+    clearInterval(downloadPollTimer);
+    downloadPollTimer = null;
+    activeDownloadId = -1;
+    $("downloadStatus").textContent = "Đã hủy tải xuống.";
+    $("downloadBytes").textContent = "";
+    window.setTimeout(hideDownloadOverlay, 500);
+  } else {
+    hideDownloadOverlay();
+  }
+});
+
+function selectCategory(index) {
+  if (!appData[index]) return;
+  selectedCategoryIndex = index;
+  render([appData[index]], [index], false);
+  nav.querySelectorAll("button").forEach(button => {
+    button.classList.toggle("active", Number(button.dataset.categoryIndex) === index);
+  });
+  const first = content.querySelector(".app-card");
+  if (first) first.focus();
+}
+
+function showAllCategories() {
+  selectedCategoryIndex = null;
+  render(appData, appData.map((_, index) => index), false);
+  nav.querySelectorAll("button").forEach(button => button.classList.remove("active"));
+  const first = content.querySelector(".app-card");
+  if (first) first.focus();
+}
+
+function makeNav() {
   nav.innerHTML = "";
-  data.forEach((category, index) => {
+  appData.forEach((category, index) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = index === 0 ? "active" : "";
     button.textContent = category.category || "Danh mục";
     button.dataset.categoryIndex = index;
     button.tabIndex = 0;
@@ -142,13 +216,7 @@ function makeNav(data) {
       button.classList.add("active");
       setGlow(index);
     });
-    button.addEventListener("click", () => focusCategory(index));
-    button.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        focusCategory(index);
-      }
-    });
+    button.addEventListener("click", () => selectCategory(index));
     nav.appendChild(button);
   });
 }
@@ -159,15 +227,12 @@ function makeCard(app, categoryName, flatIndex, sectionIndex) {
   card.tabIndex = 0;
   card.dataset.index = flatIndex;
   card.dataset.section = sectionIndex;
-
   card.innerHTML = `
-    <div class="thumb">
-      <img src="${safe(app.thumbnail || "")}" alt="${safe(app.name || "")}" loading="lazy">
-    </div>
+    <div class="thumb"><img src="${safe(app.thumbnail || "")}" alt="${safe(app.name || "")}" loading="lazy"></div>
     <div class="app-info">
       <div class="app-name">${safe(app.name)}</div>
       <div class="app-sub">${safe(categoryName)}</div>
-      <div class="app-size">OK · Xem chi tiết</div>
+      <div class="app-size">OK · Tải và cài đặt</div>
     </div>`;
 
   card.addEventListener("focus", () => {
@@ -175,34 +240,31 @@ function makeCard(app, categoryName, flatIndex, sectionIndex) {
     document.querySelectorAll(".app-card.selected").forEach(item => item.classList.remove("selected"));
     card.classList.add("selected");
     updateHero(app, categoryName, flatIndex);
-
-    const navButton = nav.querySelector(`[data-category-index="${sectionIndex}"]`);
-    if (navButton) {
-      nav.querySelectorAll("button").forEach(item => item.classList.remove("active"));
-      navButton.classList.add("active");
-    }
+    nav.querySelectorAll("button").forEach(item => {
+      item.classList.toggle("active", Number(item.dataset.categoryIndex) === sectionIndex);
+    });
   });
 
-  card.addEventListener("click", () => showDetail(app, categoryName));
+  card.addEventListener("click", () => startDownload(app));
   card.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      showDetail(app, categoryName);
+      startDownload(app);
     }
   });
-
-  const thumb = card.querySelector("img");
-  thumb.addEventListener("error", () => { thumb.style.visibility = "hidden"; });
+  card.querySelector("img").addEventListener("error", event => {
+    event.currentTarget.style.visibility = "hidden";
+  });
   return card;
 }
 
-function render(data) {
+function render(data, categoryIndices = data.map((_, index) => index), focusFirst = true) {
   content.innerHTML = "";
   visibleSections = [];
   let flatIndex = 0;
 
-  // Preserve every category exactly as supplied by apps.json. No regrouping or renaming.
-  data.forEach((category, categoryIndex) => {
+  data.forEach((category, dataIndex) => {
+    const categoryIndex = categoryIndices[dataIndex];
     const apps = Array.isArray(category.apps) ? category.apps : [];
     if (!apps.length) return;
 
@@ -220,9 +282,7 @@ function render(data) {
     const row = section.querySelector(".app-row");
     apps.forEach(app => {
       if (!app || !app.name) return;
-      const card = makeCard(app, categoryName, flatIndex, categoryIndex);
-      row.appendChild(card);
-      flatIndex++;
+      row.appendChild(makeCard(app, categoryName, flatIndex++, categoryIndex));
     });
 
     if (row.children.length) {
@@ -231,34 +291,45 @@ function render(data) {
     }
   });
 
-  makeNav(data);
-
-  const firstCard = content.querySelector(".app-card");
-  if (firstCard) {
-    // Focus triggers the same selection handler used by the TV remote.
-    setTimeout(() => firstCard.focus(), 80);
-  } else {
+  if (!content.querySelector(".app-card")) {
     content.innerHTML = '<div class="empty">Không có ứng dụng trong danh mục này.</div>';
+    return;
+  }
+  if (focusFirst) {
+    const first = content.querySelector(".app-card");
+    window.setTimeout(() => first?.focus(), 40);
   }
 }
 
-function updateHeroFromCard(card) {
-  const sectionIndex = Number(card.dataset.section || 0);
-  const appIndex = Number(card.dataset.index || 0);
-  const section = visibleSections[sectionIndex];
-  const category = section?.querySelector(".category-head h2")?.textContent || "";
-  const app = appData.flatMap(item => item.apps || [])[appIndex];
-  if (app) updateHero(app, category, appIndex);
-}
-
 function searchApps(keyword) {
-  const filtered = appData.map(category => ({
-    category: category.category,
-    apps: (category.apps || []).filter(app =>
+  const indices = selectedCategoryIndex === null
+    ? appData.map((_, index) => index)
+    : [selectedCategoryIndex];
+  const filtered = indices.map(index => ({
+    category: appData[index].category,
+    apps: (appData[index].apps || []).filter(app =>
       String(app.name || "").toLocaleLowerCase().includes(keyword)
     )
   }));
-  render(filtered);
+  render(filtered, indices, false);
+  content.querySelector(".app-card")?.focus();
+}
+
+function scrollCardIntoView(card, direction) {
+  const row = card.closest(".app-row");
+  const rowRect = row.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  if (direction === "left" && cardRect.left < rowRect.left + 8) {
+    row.scrollTo({ left: row.scrollLeft - (rowRect.left + 8 - cardRect.left), behavior: "smooth" });
+  } else if (direction === "right" && cardRect.right > rowRect.right - 8) {
+    row.scrollTo({ left: row.scrollLeft + (cardRect.right - rowRect.right + 8), behavior: "smooth" });
+  }
+  const sectionRect = card.closest(".category").getBoundingClientRect();
+  if (sectionRect.bottom > window.innerHeight - 12) {
+    window.scrollTo({ top: window.scrollY + sectionRect.bottom - window.innerHeight + 24, behavior: "smooth" });
+  } else if (sectionRect.top < 8) {
+    window.scrollTo({ top: window.scrollY + sectionRect.top - 16, behavior: "smooth" });
+  }
 }
 
 function moveCardFocus(card, direction) {
@@ -270,45 +341,37 @@ function moveCardFocus(card, direction) {
   if (direction === "left" || direction === "right") {
     const next = cards[position + (direction === "right" ? 1 : -1)];
     if (next) {
-      next.focus();
-      next.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
-      return true;
+      next.focus({ preventScroll: true });
+      scrollCardIntoView(next, direction);
+      return;
     }
-    if (direction === "left") {
-      nav.querySelector(`[data-category-index="${sectionIndex}"]`)?.focus();
-      return true;
-    }
-    return false;
+    if (direction === "left") nav.querySelector(`[data-category-index="${sectionIndex}"]`)?.focus();
+    return;
   }
 
-  const step = direction === "down" ? 1 : -1;
-  let nextSectionIndex = sectionIndex + step;
-  while (nextSectionIndex >= 0 && nextSectionIndex < visibleSections.length && !visibleSections[nextSectionIndex]) {
-    nextSectionIndex += step;
-  }
-  const nextSection = visibleSections[nextSectionIndex];
+  const nextIndex = sectionIndex + (direction === "down" ? 1 : -1);
+  const nextSection = visibleSections[nextIndex];
   if (!nextSection) {
     if (direction === "up") nav.querySelector(`[data-category-index="${sectionIndex}"]`)?.focus();
-    return true;
+    return;
   }
   const nextCards = Array.from(nextSection.querySelectorAll(".app-card"));
-  if (!nextCards.length) return true;
   const target = nextCards[Math.min(position, nextCards.length - 1)];
-  target.focus();
-  target.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
-  return true;
+  if (target) {
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: "auto", block: "nearest" });
+  }
 }
 
 function moveNavFocus(button, direction) {
   const buttons = Array.from(nav.querySelectorAll("button"));
   const index = buttons.indexOf(button);
-  const next = buttons[index + (direction === "right" ? 1 : -1)];
-  if (next) {
-    next.focus();
-    next.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
-  } else if (direction === "down") {
-    focusCategory(index);
+  if (direction === "down") {
+    selectCategory(Number(button.dataset.categoryIndex));
+    return;
   }
+  const next = buttons[index + (direction === "right" ? 1 : -1)];
+  if (next) next.focus({ preventScroll: true });
 }
 
 $("searchToggle").addEventListener("click", () => {
@@ -317,26 +380,24 @@ $("searchToggle").addEventListener("click", () => {
   $("searchClose").classList.remove("hidden");
   $("search").focus();
 });
-
 $("searchClose").addEventListener("click", () => {
   $("searchWrap").classList.add("hidden");
   $("searchToggle").classList.remove("hidden");
   $("searchClose").classList.add("hidden");
   $("search").value = "";
-  searchMode = false;
-  render(appData);
+  render(selectedCategoryIndex === null ? appData : [appData[selectedCategoryIndex]],
+    selectedCategoryIndex === null ? appData.map((_, i) => i) : [selectedCategoryIndex], false);
+  content.querySelector(".app-card")?.focus();
 });
-
-$("search").addEventListener("input", event => {
-  searchMode = true;
-  searchApps(event.target.value.toLocaleLowerCase().trim());
-});
+$("search").addEventListener("input", event => searchApps(event.target.value.toLocaleLowerCase().trim()));
 
 window.mihdBack = () => {
-  if (!$("detail").classList.contains("hidden")) {
-    closeDetail();
+  if (!$("downloadOverlay").classList.contains("hidden")) {
+    $("downloadCancel").click();
   } else if (!$("searchWrap").classList.contains("hidden")) {
     $("searchClose").click();
+  } else if (selectedCategoryIndex !== null) {
+    showAllCategories();
   } else if (activeCard && document.contains(activeCard)) {
     activeCard.focus();
   } else {
@@ -346,32 +407,25 @@ window.mihdBack = () => {
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" || event.key === "Backspace") {
-    if (!$("detail").classList.contains("hidden")) {
-      event.preventDefault();
-      closeDetail();
-    } else if (!$("searchWrap").classList.contains("hidden")) {
-      event.preventDefault();
-      $("searchClose").click();
-    }
+    event.preventDefault();
+    window.mihdBack();
     return;
   }
-
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
     const card = document.activeElement?.closest?.(".app-card");
     if (card) {
       event.preventDefault();
-      const direction = {
+      moveCardFocus(card, {
         ArrowLeft: "left", ArrowRight: "right",
         ArrowUp: "up", ArrowDown: "down"
-      }[event.key];
-      moveCardFocus(card, direction);
+      }[event.key]);
       return;
     }
-
     const navButton = document.activeElement?.closest?.("#nav button");
-    if (navButton && (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "ArrowDown")) {
+    if (navButton) {
       event.preventDefault();
-      moveNavFocus(navButton, event.key === "ArrowRight" ? "right" : event.key === "ArrowLeft" ? "left" : "down");
+      moveNavFocus(navButton, event.key === "ArrowRight" ? "right" :
+        event.key === "ArrowLeft" ? "left" : "down");
     }
   }
 });
@@ -384,14 +438,12 @@ function load() {
     const raw = window.MiHD.getAppsJson();
     if (!raw) throw new Error("Android không trả về dữ liệu apps.json");
     appData = JSON.parse(raw);
-    if (!Array.isArray(appData)) {
-      throw new Error(appData && appData.__loadError ? appData.__loadError : "apps.json không có cấu trúc mảng");
-    }
-    render(appData);
+    if (!Array.isArray(appData)) throw new Error("apps.json không có cấu trúc mảng");
+    makeNav();
+    render(appData, appData.map((_, index) => index), true);
   } catch (error) {
     console.error("MiHD Store data load failed:", error);
     content.innerHTML = '<div class="empty">Không đọc được dữ liệu ứng dụng: ' + safe(error.message || error) + '</div>';
   }
 }
-
 load();
