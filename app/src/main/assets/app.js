@@ -27,9 +27,12 @@ function safe(value) {
 
 function setGlow(index) {
   const p = palettes[Math.abs(index) % palettes.length];
+  const toDark = (rgb, lift) => rgb.split(",").map(v => Math.round(Number(v) * 0.11 + lift)).join(",");
   ambient.style.setProperty("--glow-a", p[0]);
   ambient.style.setProperty("--glow-b", p[1]);
   document.documentElement.style.setProperty("--accent", `rgb(${p[1]})`);
+  document.documentElement.style.setProperty("--bg-a", `rgb(${toDark(p[0], 5)})`);
+  document.documentElement.style.setProperty("--bg-b", `rgb(${toDark(p[1], 8)})`);
 }
 
 function updateHero(app, category, index) {
