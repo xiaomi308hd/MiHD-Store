@@ -9,9 +9,9 @@ body{padding:12px 4.2vw 20px;position:relative}
 .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;white-space:nowrap;padding:6px 15px;border-radius:28px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px)}
 .brand b{color:#fbbf24}
 .brand-logo{width:34px;height:34px;border-radius:10px;object-fit:cover}
-.nav{margin:auto;display:flex;gap:3px;padding:4px;border-radius:28px;background:rgba(255,255,255,.10);border:1px solid #ffffff24;backdrop-filter:blur(14px);overflow-x:auto;scrollbar-width:none;max-width:72%}
+.nav{margin:auto;display:flex;flex:0 1 auto;min-width:0;gap:3px;padding:4px;border-radius:28px;background:rgba(255,255,255,.10);border:1px solid #ffffff24;backdrop-filter:blur(14px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth;scroll-padding-inline:10px;max-width:72%}
 .nav::-webkit-scrollbar{display:none}
-.nav button,.round{border:0;color:#fff;background:transparent;font:600 13px "Be Vietnam Pro",Arial,sans-serif;padding:10px 13px;border-radius:22px;white-space:nowrap}
+.nav button,.round{border:0;color:#fff;background:transparent;font:600 13px "Be Vietnam Pro",Arial,sans-serif;padding:10px 13px;border-radius:22px;white-space:nowrap}.nav button{flex:0 0 auto}
 .nav button.active,.nav button:focus{background:linear-gradient(110deg,#f59e0b,#c026d3,#7c3aed);outline:2px solid #ffffffaa;outline-offset:1px;box-shadow:0 3px 12px #a855f744}
 .round{width:42px;height:42px;background:#ffffff18;border:1px solid #ffffff24;font-size:24px;padding:0;flex:0 0 auto}
 .hidden{display:none!important}

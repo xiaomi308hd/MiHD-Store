@@ -209,6 +209,26 @@ function showAllCategories() {
   if (first) first.focus();
 }
 
+function keepCategoryVisible(button) {
+  if (!button || !nav) return;
+  window.requestAnimationFrame(() => {
+    const dockRect = nav.getBoundingClientRect();
+    const itemRect = button.getBoundingClientRect();
+    const inset = 10;
+    let target = nav.scrollLeft;
+
+    if (itemRect.left < dockRect.left + inset) {
+      target -= (dockRect.left + inset - itemRect.left);
+    } else if (itemRect.right > dockRect.right - inset) {
+      target += (itemRect.right - dockRect.right + inset);
+    }
+
+    if (target !== nav.scrollLeft) {
+      nav.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+    }
+  });
+}
+
 function makeNav() {
   nav.innerHTML = "";
   appData.forEach((category, index) => {
@@ -221,6 +241,7 @@ function makeNav() {
       nav.querySelectorAll("button").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
       setGlow(index);
+      keepCategoryVisible(button);
     });
     button.addEventListener("click", () => selectCategory(index));
     nav.appendChild(button);
