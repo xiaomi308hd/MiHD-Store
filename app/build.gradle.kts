@@ -11,7 +11,7 @@ android {
     defaultConfig {
         applicationId = "com.mhd.store"
         minSdk = 23
-        targetSdk = 28
+        targetSdk = 25
         versionCode = 1
         versionName = "1.0.0"
     }
