@@ -155,8 +155,14 @@ function pollDownload() {
       $("downloadBytes").textContent = formatBytes(state.total || state.downloaded);
       clearInterval(downloadPollTimer);
       downloadPollTimer = null;
+      const completedId = activeDownloadId;
+      if (window.MiHD?.installDownloadedApk) {
+        window.MiHD.installDownloadedApk(completedId);
+      } else {
+        $("downloadStatus").textContent = "Đã tải xong nhưng APK cũ chưa hỗ trợ mở bộ cài đặt. Hãy cập nhật ứng dụng MiHD Store.";
+      }
       activeDownloadId = -1;
-      window.setTimeout(hideDownloadOverlay, 1800);
+      window.setTimeout(hideDownloadOverlay, 3500);
     } else if (state.status === "FAILED") {
       clearInterval(downloadPollTimer);
       downloadPollTimer = null;
@@ -367,7 +373,13 @@ function moveNavFocus(button, direction) {
   const buttons = Array.from(nav.querySelectorAll("button"));
   const index = buttons.indexOf(button);
   if (direction === "down") {
-    selectCategory(Number(button.dataset.categoryIndex));
+    // Moving focus is not a category selection. Keep the full catalogue visible.
+    const section = visibleSections[Number(button.dataset.categoryIndex)];
+    const firstCard = section?.querySelector(".app-card");
+    if (firstCard) {
+      firstCard.focus({ preventScroll: true });
+      scrollCardIntoView(firstCard, "right");
+    }
     return;
   }
   const next = buttons[index + (direction === "right" ? 1 : -1)];

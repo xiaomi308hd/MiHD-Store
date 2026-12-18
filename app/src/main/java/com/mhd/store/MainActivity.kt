@@ -3,6 +3,7 @@ package com.mhd.store
 import android.app.Activity
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -33,8 +34,7 @@ class MainActivity : Activity() {
             if (id != lastDownloadId) return
 
             val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
-            val query = DownloadManager.Query().setFilterById(id)
-            val cursor = manager.query(query)
+            val cursor = manager.query(DownloadManager.Query().setFilterById(id))
             val successful = cursor?.use {
                 it.moveToFirst() &&
                     it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) ==
@@ -46,10 +46,7 @@ class MainActivity : Activity() {
                     "window.onNativeDownloadComplete && window.onNativeDownloadComplete($id, $successful)",
                     null
                 )
-                if (successful) {
-                    pendingInstallId = id
-                    continueInstallIfAllowed()
-                } else {
+                if (!successful) {
                     Toast.makeText(
                         this@MainActivity,
                         "Tải APK thất bại. Hãy kiểm tra kết nối mạng hoặc liên kết tải.",
@@ -122,16 +119,20 @@ class MainActivity : Activity() {
         }
 
         try {
+            // Grant the system package installer read access to DownloadManager's content URI.
+            val readFlag = Intent.FLAG_GRANT_READ_URI_PERMISSION
             val installIntent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(apkUri, "application/vnd.android.package-archive")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(readFlag or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                clipData = ClipData.newUri(contentResolver, "MiHD Store APK", apkUri)
             }
-            startActivity(installIntent)
             pendingInstallId = -1L
+            startActivity(installIntent)
         } catch (e: Exception) {
+            pendingInstallId = id
             Toast.makeText(
-                this,
-                "Không mở được trình cài đặt: ${e.message}",
+                this@MainActivity,
+                "Không mở được bộ cài đặt Android: ${e.message}",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -186,6 +187,15 @@ class MainActivity : Activity() {
                 manager.enqueue(request).also { lastDownloadId = it }
             } catch (e: Exception) {
                 -1L
+            }
+        }
+
+        @JavascriptInterface
+        fun installDownloadedApk(id: Long) {
+            runOnUiThread {
+                if (id < 0L) return@runOnUiThread
+                pendingInstallId = id
+                continueInstallIfAllowed()
             }
         }
 
