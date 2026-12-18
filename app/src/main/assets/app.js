@@ -1,7 +1,7 @@
 let appData = [];
 let activeCard = null;
 let visibleSections = [];
-let selectedCategoryIndex = null;
+let selectedCategoryIndex = 0;
 let activeDownloadId = -1;
 let downloadPollTimer = null;
 
@@ -192,6 +192,7 @@ $("downloadCancel").addEventListener("click", () => {
 
 function selectCategory(index) {
   if (!appData[index]) return;
+  nav.classList.remove("show-focus-ring");
   selectedCategoryIndex = index;
   render([appData[index]], [index], false);
   nav.querySelectorAll("button").forEach(button => {
@@ -202,6 +203,7 @@ function selectCategory(index) {
 }
 
 function showAllCategories() {
+  nav.classList.remove("show-focus-ring");
   selectedCategoryIndex = null;
   render(appData, appData.map((_, index) => index), false);
   nav.querySelectorAll("button").forEach(button => button.classList.remove("active"));
@@ -237,6 +239,7 @@ function makeNav() {
     button.textContent = category.category || "Danh mục";
     button.dataset.categoryIndex = index;
     button.tabIndex = 0;
+    if (index === 0) button.classList.add("active");
     button.addEventListener("focus", () => {
       nav.querySelectorAll("button").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
@@ -379,7 +382,10 @@ function moveCardFocus(card, direction) {
   const nextIndex = sectionIndex + (direction === "down" ? 1 : -1);
   const nextSection = visibleSections[nextIndex];
   if (!nextSection) {
-    if (direction === "up") nav.querySelector(`[data-category-index="${sectionIndex}"]`)?.focus();
+    if (direction === "up") {
+      nav.classList.add("show-focus-ring");
+      nav.querySelector(`[data-category-index="${sectionIndex}"]`)?.focus();
+    }
     return;
   }
   const nextCards = Array.from(nextSection.querySelectorAll(".app-card"));
@@ -394,7 +400,8 @@ function moveNavFocus(button, direction) {
   const buttons = Array.from(nav.querySelectorAll("button"));
   const index = buttons.indexOf(button);
   if (direction === "down") {
-    // Moving focus is not a category selection. Keep the full catalogue visible.
+    nav.classList.remove("show-focus-ring");
+    // Moving focus is not a category selection. Keep the current category visible.
     const section = visibleSections[Number(button.dataset.categoryIndex)];
     const firstCard = section?.querySelector(".app-card");
     if (firstCard) {
@@ -473,7 +480,13 @@ function load() {
     appData = JSON.parse(raw);
     if (!Array.isArray(appData)) throw new Error("apps.json không có cấu trúc mảng");
     makeNav();
-    render(appData, appData.map((_, index) => index), true);
+    selectedCategoryIndex = appData.length ? 0 : null;
+    if (selectedCategoryIndex !== null) {
+      setGlow(0);
+      render([appData[0]], [0], true);
+    } else {
+      render([], [], false);
+    }
   } catch (error) {
     console.error("MiHD Store data load failed:", error);
     content.innerHTML = '<div class="empty">Không đọc được dữ liệu ứng dụng: ' + safe(error.message || error) + '</div>';

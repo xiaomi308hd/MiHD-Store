@@ -12,7 +12,7 @@ body{padding:12px 4.2vw 20px;position:relative}
 .nav{margin:auto;display:flex;flex:0 1 auto;min-width:0;gap:3px;padding:4px;border-radius:28px;background:rgba(255,255,255,.10);border:1px solid #ffffff24;backdrop-filter:blur(14px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth;scroll-padding-inline:10px;max-width:72%}
 .nav::-webkit-scrollbar{display:none}
 .nav button,.round{border:0;color:#fff;background:transparent;font:600 13px "Be Vietnam Pro",Arial,sans-serif;padding:10px 13px;border-radius:22px;white-space:nowrap}.nav button{flex:0 0 auto}
-.nav button.active,.nav button:focus{background:linear-gradient(110deg,#f59e0b,#c026d3,#7c3aed);outline:2px solid #ffffffaa;outline-offset:1px;box-shadow:0 3px 12px #a855f744}
+.nav button.active,.nav button:focus{background:linear-gradient(110deg,#f59e0b,#c026d3,#7c3aed);outline:none;box-shadow:0 3px 12px #a855f744}.nav.show-focus-ring button:focus{outline:2px solid #ffffffaa;outline-offset:1px}
 .round{width:42px;height:42px;background:#ffffff18;border:1px solid #ffffff24;font-size:24px;padding:0;flex:0 0 auto}
 .hidden{display:none!important}
 .hero{height:205px;min-height:205px;display:flex;align-items:center;justify-content:space-between;padding:14px 2vw 12px;overflow:hidden}
