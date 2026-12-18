@@ -11,7 +11,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
-import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -24,8 +23,6 @@ class MainActivity : Activity() {
 
     @Volatile
     private var lastDownloadId: Long = -1L
-    private var pendingInstallId: Long = -1L
-    private var waitingForInstallPermission = false
 
     private val downloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -79,69 +76,32 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun canInstallPackages(): Boolean {
-        return Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()
-    }
-
-    private fun continueInstallIfAllowed() {
-        val id = pendingInstallId
+    private fun openDownloadedApk(id: Long) {
         if (id < 0L) return
 
-        if (!canInstallPackages()) {
-            if (!waitingForInstallPermission) {
-                waitingForInstallPermission = true
-                Toast.makeText(
-                    this,
-                    "Cho phép MiHD Store cài ứng dụng để tiếp tục.",
-                    Toast.LENGTH_LONG
-                ).show()
-                try {
-                    startActivity(
-                        Intent(
-                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                            Uri.parse("package:$packageName")
-                        )
-                    )
-                } catch (_: Exception) {
-                    waitingForInstallPermission = false
-                }
-            }
-            return
-        }
-
-        waitingForInstallPermission = false
         val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
         val apkUri = manager.getUriForDownloadedFile(id)
         if (apkUri == null) {
             Toast.makeText(this, "Không tìm thấy tệp APK đã tải.", Toast.LENGTH_LONG).show()
-            pendingInstallId = -1L
             return
         }
 
         try {
-            // Grant the system package installer read access to DownloadManager's content URI.
+            // Open Android's system package installer using the DownloadManager content URI.
+            // Target SDK 25 uses the legacy unknown-sources compatibility path.
             val readFlag = Intent.FLAG_GRANT_READ_URI_PERMISSION
             val installIntent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(apkUri, "application/vnd.android.package-archive")
                 addFlags(readFlag or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 clipData = ClipData.newUri(contentResolver, "MiHD Store APK", apkUri)
             }
-            pendingInstallId = -1L
             startActivity(installIntent)
         } catch (e: Exception) {
-            pendingInstallId = id
             Toast.makeText(
-                this@MainActivity,
+                this,
                 "Không mở được bộ cài đặt Android: ${e.message}",
                 Toast.LENGTH_LONG
             ).show()
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (waitingForInstallPermission && canInstallPackages()) {
-            continueInstallIfAllowed()
         }
     }
 
@@ -193,9 +153,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun installDownloadedApk(id: Long) {
             runOnUiThread {
-                if (id < 0L) return@runOnUiThread
-                pendingInstallId = id
-                continueInstallIfAllowed()
+                openDownloadedApk(id)
             }
         }
 
