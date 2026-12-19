@@ -22,7 +22,7 @@ body{padding:12px 4.2vw 20px;position:relative}
 .hero p{font-size:14px;color:#d7d9e5;line-height:1.45;margin:0;max-width:95%}
 .hero-meta{font-size:11px;color:#aab0c2;margin-top:9px}
 .hero-art{width:31%;height:176px;display:flex;align-items:center;justify-content:center;position:relative}
-.hero-banner{position:absolute;inset:0;background:url("mihd_store_banner.png") center/contain no-repeat;opacity:.08;pointer-events:none}
+.hero-banner{position:absolute;inset:0;background:url("mihd_store_banner.jpg") center/contain no-repeat;opacity:.08;pointer-events:none}
 .hero-art img{position:relative;z-index:1;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:16px;opacity:1;mix-blend-mode:normal;transition:opacity .12s linear}
 .hero-art img.fade-out{opacity:0}
 .hero-art img.image-missing{visibility:hidden}
