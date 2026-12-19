@@ -8,6 +8,7 @@
         android:label="MiHD Store"
         android:icon="@drawable/mihd_store_icon"
         android:roundIcon="@drawable/mihd_store_icon"
+        android:banner="@drawable/mihd_store_banner"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
