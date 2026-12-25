@@ -22,7 +22,6 @@ var $ = function $(id) {
 var nav = $("nav");
 var content = $("content");
 var ambient = $("ambient");
-var heroImage = $("heroImage");
 var palettes = [["245,158,11", "124,58,237"], ["34,211,238", "59,130,246"], ["236,72,153", "124,58,237"], ["16,185,129", "6,182,212"], ["249,115,22", "217,70,239"], ["99,102,241", "6,182,212"], ["20,184,166", "14,116,144"], ["244,114,182", "147,51,234"], ["251,191,36", "79,70,229"]];
 function safe(value) {
   return String(value !== null && value !== void 0 ? value : "").replace(/[&<>"']/g, function (c) {
@@ -48,34 +47,6 @@ function setGlow(index) {
   document.documentElement.style.setProperty("--bg-a", "rgb(".concat(toDark(p[0], 5), ")"));
   document.documentElement.style.setProperty("--bg-b", "rgb(".concat(toDark(p[1], 8), ")"));
 }
-function updateHero(app, category, index) {
-  if (!app) return;
-  setGlow(index);
-  $("heroTitle").textContent = app.name || "Ứng dụng";
-  $("heroDescription").textContent = app.description || app.detail || "\u1EE8ng d\u1EE5ng thu\u1ED9c danh m\u1EE5c ".concat(category || "MiHD Store");
-  $("heroMeta").textContent = category || "Ứng dụng từ MiHD Store";
-  var nextImage = app.thumbnail || "";
-  if (heroImage && heroImage.getAttribute("src") !== nextImage) {
-    heroImage.classList.add("fade-out");
-    var assignImage = function assignImage() {
-      heroImage.onload = function () {
-        return heroImage.classList.remove("fade-out", "image-missing");
-      };
-      heroImage.onerror = function () {
-        heroImage.classList.remove("fade-out");
-        heroImage.classList.add("image-missing");
-        heroImage.removeAttribute("src");
-      };
-      heroImage.src = nextImage;
-      if (heroImage.complete && heroImage.naturalWidth > 0) {
-        heroImage.classList.remove("fade-out", "image-missing");
-      }
-    };
-    window.requestAnimationFrame(assignImage);
-  } else if (heroImage) {
-    heroImage.classList.remove("fade-out", "image-missing");
-  }
-}
 function toast(message) {
   var el = $("toast");
   if (!el) return;
@@ -86,8 +57,20 @@ function toast(message) {
     return el.classList.remove("show");
   }, 2600);
 }
-function showDownloadOverlay(app) {
+function showDownloadOverlay(app, category) {
   $("downloadName").textContent = app.name || "Ứng dụng";
+  $("downloadCategory").textContent = category || "Ứng dụng MiHD Store";
+  $("downloadDescription").textContent = app.description || app.detail || app.summary || "Sẵn sàng tải xuống và cài đặt trên Android TV.";
+  var thumbnail = $("downloadThumbnail");
+  thumbnail.onerror = function () {
+    thumbnail.style.visibility = "hidden";
+    thumbnail.removeAttribute("src");
+  };
+  thumbnail.onload = function () {
+    thumbnail.style.visibility = "visible";
+  };
+  thumbnail.style.visibility = app.thumbnail ? "visible" : "hidden";
+  thumbnail.src = app.thumbnail || "";
   $("downloadStatus").textContent = "Đang khởi tạo tải xuống…";
   $("downloadPercent").textContent = "0%";
   $("downloadBar").style.width = "0%";
@@ -123,7 +106,9 @@ function startDownload(app) {
     toast("Đang có một lượt tải xuống. Vui lòng chờ hoàn tất.");
     return;
   }
-  showDownloadOverlay(app);
+  var categorySection = activeCard && activeCard.closest(".category");
+  var categoryLabel = categorySection && categorySection.querySelector(".category-head h2");
+  showDownloadOverlay(app, categoryLabel ? categoryLabel.textContent : "Ứng dụng MiHD Store");
   try {
     var id = Number(window.MiHD.startDownload(String(app.file)));
     if (!Number.isFinite(id) || id < 0) {
@@ -283,12 +268,12 @@ function makeCard(app, categoryName, flatIndex, sectionIndex) {
   card.dataset.index = flatIndex;
   card.dataset.section = sectionIndex;
   card.dataset.name = app.name;
-  card.innerHTML = "\n    <div class=\"thumb\"><img src=\"".concat(safe(app.thumbnail || ""), "\" alt=\"").concat(safe(app.name || ""), "\" loading=\"lazy\"></div>\n    <div class=\"app-info\">\n      <div class=\"app-name\">").concat(safe(app.name), "</div>\n      <div class=\"app-sub\">").concat(safe(categoryName), "</div>\n      <div class=\"app-size\">OK \xB7 T\u1EA3i v\xE0 c\xE0i \u0111\u1EB7t</div>\n    </div>");
+  card.innerHTML = "\n    <div class=\"app-info\">\n      <div class=\"app-name\">".concat(safe(app.name), "</div>\n      <div class=\"app-size\">OK · Xem và tải ứng dụng</div>\n    </div>");
   card.addEventListener("focus", function () {
     activeCard = card;
     selectedCategoryIndex = sectionIndex;
     keepCategoryVisible(nav.querySelector('[data-category-index="' + sectionIndex + '"]'));
-    updateHero(app, categoryName, flatIndex);
+
     nav.querySelectorAll("button").forEach(function (item) {
       item.classList.toggle("active", Number(item.dataset.categoryIndex) === sectionIndex);
     });
@@ -301,9 +286,6 @@ function makeCard(app, categoryName, flatIndex, sectionIndex) {
       event.preventDefault();
       startDownload(app);
     }
-  });
-  card.querySelector("img").addEventListener("error", function (event) {
-    event.currentTarget.style.visibility = "hidden";
   });
   return card;
 }
