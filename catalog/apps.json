@@ -1,0 +1,320 @@
+[
+    {
+    "category": "📦 Kho Ứng Dụng",
+    "apps": [
+      {
+        "name": "Ms Store",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/Mstore2.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/mstore.apk"
+      },
+      {
+        "name": "DL Store",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/dlstore.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/DL%20Store.apk"
+      },
+      {
+        "name": "Smihome Store",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/smihome.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/SMihomeStore.apk"
+      },
+      {
+        "name": "Việt Store",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/vietstore.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/vxmstore.apk"
+      },
+      {
+        "name": "Beecube Store",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/beecube.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/Beecube%20Store_1.apk"
+      }
+    ]
+  },
+  
+  {
+    "category": "▶️ Youtube Không Quảng Cáo",
+    "apps": [
+      {
+        "name": "TizenTube TV Quốc Tế",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/Youtube tizen.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/TizenTube.apk"
+      },
+      {
+        "name": "YouTube TV Nội Địa",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/Youtube.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/youtube.apk"
+      },
+      {
+        "name": "SmartTube",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/smarttube.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/smarttube.apk"
+      }     
+    ]
+  },
+
+  {
+    "category": "📺 Ứng dụng Truyền hình",
+    "apps": [
+      {
+        "name": "MiHD TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mihdtv.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/mitv.apk"
+      },
+      {
+        "name": "VietMi TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/vietmitv.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/vietmitv.apk"
+      },
+      {
+        "name": "Luxubu TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/luxubu.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/luxubu.apk"
+      },
+      {
+        "name": "XemTV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/XemTv.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/XemTV_v5.8.8.apk"
+      },
+      {
+        "name": "VietPlayTV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/vietplay.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/vietplay.apk"
+      },
+      {
+        "name": "VTV Go",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/VTVgo.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/vtvgo.apk"
+      },
+      {
+        "name": "VTV Prime",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/vtvprime.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/vtvprime.apk"
+      },
+      {
+        "name": "MyTV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mytv.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/mytv.apk"
+      },
+      {
+        "name": "TV360",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/TV360.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/TV360.apk"
+      },
+      {
+        "name": "FPT Play",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/FPTplay.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/fptplay.apk"
+      },
+      {
+        "name": "SCTV Online",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/sctv.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/sctv.apk"
+      },
+      {
+        "name": "Super OK",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/superok.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/SuperOKv1.9.apk"
+      }
+    ]
+  },
+
+  {
+    "category": "🎬 Ứng dụng Giải Trí",
+    "apps": [
+      {
+        "name": "Hiếu Gà Phim",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/hieugaphim.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/hieugaphimTV.apk"
+      },
+      {
+        "name": "CôBe Phim",
+         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/phimcobe.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/phimcobe.apk"
+      },
+      {
+        "name": "Rạp Phim",
+         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/rapphim.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/rapphim.apk"
+      },
+      {
+        "name": "Film 4K",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/film4k.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/Film4k.apk"
+      },
+      {
+        "name": "VXM Cinema",
+         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/vxmcinema.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/vxmcinema.apk"
+      },
+      {
+        "name": "HHPandaTV",
+         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/HHPandaTV.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/HHPandaTV.apk"
+      },
+      {
+        "name": "NVC Phim",
+         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/nvc.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/NVC.apk"
+      },
+      {
+        "name": "Mê Phim",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mephim.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/MePhimTV.apk"
+      },
+      {
+        "name": "Netflix (Cần sử dụng chuột)",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/Netflix.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/netflix.apk"
+      },
+      {
+        "name": "VXM Karaoke",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/vxm-karaoke.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/karaoke.apk"
+      },
+      {
+        "name": "Tiktok AndroidTV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/tiktok.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/tiktoklite.apk"
+      }
+    ]
+  },
+
+  {
+    "category": "⚽️ Ứng dụng Thể Thao",
+    "apps": [
+      {
+        "name": "MHD Sports",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mhd-sports.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/misp.apk"
+      },
+      {
+        "name": "Get Out",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/getout.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/getout.apk"
+      },
+      {
+        "name": "Lậu TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/LauTV.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/LauTV.apk"
+      },
+      {
+        "name": "Lập Tình TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/laptinh.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/laptinhtv.apk"
+      },
+      {
+        "name": "HongTV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/hongtv.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/hongtv.apk"
+      },
+      {
+        "name": "SportZx",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/sportzx.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/spzx.apk"
+      },
+      {
+        "name": "Crexify TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/crexify.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/CrexiFyTV.apk"
+      }
+    ]
+  },
+
+  {
+    "category": "📷 Camera An Ninh",
+    "apps": [
+      {
+        "name": "Imou TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/Imou.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/imou.apk"
+      },
+      {
+        "name": "Yoosee TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/Yoosee.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/yoosee.apk"
+      },
+      {
+        "name": "HiK Connect TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/HikConnect.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/HikConnect.apk"
+      },
+      {
+        "name": "Ezviz TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/Ezviz.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/ezviz.apk"
+      }
+    ]
+  },
+    
+  {
+    "category": "⚙️ Ứng dụng Tiện Ích",
+    "apps": [
+      {
+        "name": "MiHD Cleaner",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mihdclean.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/micleaner.apk"
+      },
+      {
+        "name": "Mix Plorer",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mix.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/mix.apk"
+      },
+      {
+        "name": "Scanner Bluetooth",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/bluetooth.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/BluetoothScanner.apk"
+      },
+      {
+        "name": "Cốc Cốc TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/coccoc.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/coccoc.apk"
+      },
+      {
+        "name": "Zoom TV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/Zoom%20TV.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/Zoom.apk"
+      },
+      {
+        "name": "Google Voice",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/ggvoice.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/ggvoice.apk"
+      }
+    ]
+  },
+    
+  {
+    "category": "📺 Ứng dụng cho Android 5 & 6",
+    "apps": [
+      {
+        "name": "YouTube TV Adr5-6 ",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/Youtube.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/youtube-adr5-6.apk"
+      },
+       {
+        "name": "MiHD TV - Android 5 & 6",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mihdtv56.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/mihdtv56.apk"
+      },
+      {
+        "name": "M3U|IPTV - Android 5 & 6",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/M3u.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/m3u.apk"
+      }
+    ]
+  },
+
+  {
+     "category": "🏠 Giao diện cho Google TV",
+     "apps": [
+      {
+        "name": "Projectivy Launcher",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/projectivy.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/project.apk"
+      },
+      {
+        "name": "Liquid Launcher",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/liquid.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/liquidlauncher.apk"
+      }
+    ]
+  }
+]
