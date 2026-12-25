@@ -4,6 +4,8 @@ name: Build MiHD Store APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'catalog/**'
   workflow_dispatch:
 
 permissions:
