@@ -6,7 +6,7 @@ Android TV app store built for package `com.mhd.store`.
 - Android TV / remote-first interface (D-pad, OK, Back).
 - Dark glass UI inspired by the supplied reference.
 - Animated ambient gradient changes when a different app card receives focus.
-- Categories and app download URLs sourced from `app/src/main/assets/apps.json` in the supplied `store-main.zip`.
+- Categories and app download URLs sourced from `catalog/apps.json` in the supplied `store-main.zip`.
 - APK downloads use Android DownloadManager; installation is handed to the Android package installer.
 - GitHub Actions workflow builds a debug APK.
 
@@ -19,9 +19,9 @@ gradle assembleDebug
 
 APK output: `app/build/outputs/apk/debug/app-debug.apk`
 
-## Update app catalog
-Replace `app/src/main/assets/apps.json` with the latest `apps.json` from Store Main. Each item uses the existing schema:
-`category` -> `apps[]` -> `name`, `thumbnail`, `file`.
+## Cập nhật danh sách ứng dụng
+Sửa `catalog/apps.json` trên nhánh `main` rồi commit. Không cần build lại APK; app tải danh sách mới khi mở lại (GitHub có thể trễ vài phút).
+Yêu cầu: repo công khai. Không có mạng thì app dùng bản đã lưu gần nhất hoặc bản kèm trong APK.
 
 ## Install permission
 The first APK install may require enabling “Install unknown apps” for MiHD Store in Android settings.

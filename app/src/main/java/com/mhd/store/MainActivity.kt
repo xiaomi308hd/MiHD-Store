@@ -17,12 +17,20 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
 
     @Volatile
     private var lastDownloadId: Long = -1L
+
+    private var pageReady = false
+
+    private val cacheFile by lazy { File(filesDir, "apps.json") }
+    private val prefs by lazy { getSharedPreferences("store", Context.MODE_PRIVATE) }
 
     private val downloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -62,7 +70,13 @@ class MainActivity : Activity() {
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
         web.webChromeClient = WebChromeClient()
-        web.webViewClient = WebViewClient()
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                pageReady = true
+                web.requestFocus()
+                refreshCatalog()
+            }
+        }
         web.addJavascriptInterface(StoreBridge(), "MiHD")
         setContentView(web)
         web.loadUrl("file:///android_asset/index.html")
@@ -76,11 +90,60 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        web.requestFocus()
+        if (pageReady) {
+            web.evaluateJavascript("window.mihdResume && window.mihdResume()", null)
+            refreshCatalog()
+        }
+    }
+
+    // Tải danh sách ứng dụng mới nhất từ mạng; lỗi thì giữ bản đang có
+    private fun refreshCatalog() {
+        val address = BuildConfig.CATALOG_URL
+        if (address.isEmpty()) return
+        Thread {
+            try {
+                val connection = URL("$address?t=${System.currentTimeMillis()}")
+                    .openConnection() as HttpURLConnection
+                connection.connectTimeout = 10000
+                connection.readTimeout = 10000
+                connection.useCaches = false
+                try {
+                    if (connection.responseCode == 200) {
+                        val text = connection.inputStream.bufferedReader(Charsets.UTF_8)
+                            .use { it.readText() }
+                        runOnUiThread {
+                            if (!isDestroyed) web.evaluateJavascript(
+                                "window.onRemoteCatalog && window.onRemoteCatalog(${JSONObject.quote(text)})",
+                                null
+                            )
+                        }
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+            } catch (_: Exception) {
+            }
+        }.start()
+    }
+
     private fun openDownloadedApk(id: Long) {
         if (id < 0L) return
 
         val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
-        val apkUri = manager.getUriForDownloadedFile(id)
+        // Android 6 trở xuống: trình cài đặt chỉ nhận đường dẫn file://
+        val apkUri = if (Build.VERSION.SDK_INT >= 24) {
+            manager.getUriForDownloadedFile(id)
+        } else {
+            manager.query(DownloadManager.Query().setFilterById(id))?.use {
+                if (it.moveToFirst()) {
+                    it.getString(it.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI))
+                        ?.let { local -> Uri.parse(local) }
+                } else null
+            }
+        }
         if (apkUri == null) {
             Toast.makeText(this, "Không tìm thấy tệp APK đã tải.", Toast.LENGTH_LONG).show()
             return
@@ -93,7 +156,9 @@ class MainActivity : Activity() {
             val installIntent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(apkUri, "application/vnd.android.package-archive")
                 addFlags(readFlag or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                clipData = ClipData.newUri(contentResolver, "MiHD Store APK", apkUri)
+                if (apkUri.scheme == "content") {
+                    clipData = ClipData.newUri(contentResolver, "MiHD Store APK", apkUri)
+                }
             }
             startActivity(installIntent)
         } catch (e: Exception) {
@@ -109,12 +174,41 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun getAppsJson(): String {
             return try {
-                assets.open("apps.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+                if (cacheFile.exists()) cacheFile.readText()
+                else assets.open("apps.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
             } catch (e: Exception) {
                 val message = "Không thể đọc assets/apps.json: " +
                     (e.message ?: e.javaClass.simpleName)
                 """{"__loadError":${JSONObject.quote(message)}}"""
             }
+        }
+
+        @JavascriptInterface
+        fun saveCatalog(json: String) {
+            try {
+                cacheFile.writeText(json)
+            } catch (_: Exception) {
+            }
+        }
+
+        // Ghi nhớ vị trí trước khi mở trình cài đặt
+        @JavascriptInterface
+        fun saveState(state: String) {
+            prefs.edit().putString("state", state)
+                .putLong("time", System.currentTimeMillis()).commit()
+        }
+
+        @JavascriptInterface
+        fun takeState(): String {
+            val fresh = System.currentTimeMillis() - prefs.getLong("time", 0L) < 30 * 60 * 1000L
+            val state = if (fresh) prefs.getString("state", "") ?: "" else ""
+            prefs.edit().clear().apply()
+            return state
+        }
+
+        @JavascriptInterface
+        fun exitApp() {
+            runOnUiThread { finish() }
         }
 
         @JavascriptInterface
