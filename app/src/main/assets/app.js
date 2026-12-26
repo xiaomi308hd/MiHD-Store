@@ -22,7 +22,6 @@ var $ = function $(id) {
 var nav = $("nav");
 var content = $("content");
 var ambient = $("ambient");
-var heroImage = $("heroImage");
 var palettes = [["245,158,11", "124,58,237"], ["34,211,238", "59,130,246"], ["236,72,153", "124,58,237"], ["16,185,129", "6,182,212"], ["249,115,22", "217,70,239"], ["99,102,241", "6,182,212"], ["20,184,166", "14,116,144"], ["244,114,182", "147,51,234"], ["251,191,36", "79,70,229"]];
 function safe(value) {
   return String(value !== null && value !== void 0 ? value : "").replace(/[&<>"']/g, function (c) {
@@ -48,34 +47,6 @@ function setGlow(index) {
   document.documentElement.style.setProperty("--bg-a", "rgb(".concat(toDark(p[0], 5), ")"));
   document.documentElement.style.setProperty("--bg-b", "rgb(".concat(toDark(p[1], 8), ")"));
 }
-function updateHero(app, category, index) {
-  if (!app) return;
-  setGlow(index);
-  $("heroTitle").textContent = app.name || "Ứng dụng";
-  $("heroDescription").textContent = app.description || app.detail || "\u1EE8ng d\u1EE5ng thu\u1ED9c danh m\u1EE5c ".concat(category || "MiHD Store");
-  $("heroMeta").textContent = category || "Ứng dụng từ MiHD Store";
-  var nextImage = app.thumbnail || "";
-  if (heroImage && heroImage.getAttribute("src") !== nextImage) {
-    heroImage.classList.add("fade-out");
-    var assignImage = function assignImage() {
-      heroImage.onload = function () {
-        return heroImage.classList.remove("fade-out", "image-missing");
-      };
-      heroImage.onerror = function () {
-        heroImage.classList.remove("fade-out");
-        heroImage.classList.add("image-missing");
-        heroImage.removeAttribute("src");
-      };
-      heroImage.src = nextImage;
-      if (heroImage.complete && heroImage.naturalWidth > 0) {
-        heroImage.classList.remove("fade-out", "image-missing");
-      }
-    };
-    window.requestAnimationFrame(assignImage);
-  } else if (heroImage) {
-    heroImage.classList.remove("fade-out", "image-missing");
-  }
-}
 function toast(message) {
   var el = $("toast");
   if (!el) return;
@@ -86,8 +57,31 @@ function toast(message) {
     return el.classList.remove("show");
   }, 2600);
 }
-function showDownloadOverlay(app) {
+function fileName(url) {
+  var name = String(url).split("?")[0].split("/").pop();
+  try {
+    return decodeURIComponent(name);
+  } catch (error) {
+    return name;
+  }
+}
+function showDownloadInfo(app) {
+  var group = appData.filter(function (item) {
+    return item.apps.indexOf(app) !== -1;
+  })[0];
+  var thumb = $("downloadThumb");
+  thumb.style.display = app.thumbnail ? "" : "none";
+  thumb.onerror = function () {
+    thumb.style.display = "none";
+  };
+  thumb.src = app.thumbnail || "";
   $("downloadName").textContent = app.name || "Ứng dụng";
+  $("downloadCategory").textContent = (group ? group.category : "") + (app.version ? " · Phiên bản " + app.version : "");
+  $("downloadFile").textContent = "Tệp: " + fileName(app.file);
+  $("downloadDescription").textContent = app.description || "";
+}
+function showDownloadOverlay(app) {
+  showDownloadInfo(app);
   $("downloadStatus").textContent = "Đang khởi tạo tải xuống…";
   $("downloadPercent").textContent = "0%";
   $("downloadBar").style.width = "0%";
@@ -288,7 +282,7 @@ function makeCard(app, categoryName, flatIndex, sectionIndex) {
     activeCard = card;
     selectedCategoryIndex = sectionIndex;
     keepCategoryVisible(nav.querySelector('[data-category-index="' + sectionIndex + '"]'));
-    updateHero(app, categoryName, flatIndex);
+    setGlow(flatIndex);
     nav.querySelectorAll("button").forEach(function (item) {
       item.classList.toggle("active", Number(item.dataset.categoryIndex) === sectionIndex);
     });
@@ -297,7 +291,7 @@ function makeCard(app, categoryName, flatIndex, sectionIndex) {
     return startDownload(app);
   });
   card.addEventListener("keydown", function (event) {
-    if (event.key === "Enter" || event.key === " ") {
+    if (event.keyCode === 13 || event.keyCode === 32) {
       event.preventDefault();
       startDownload(app);
     }

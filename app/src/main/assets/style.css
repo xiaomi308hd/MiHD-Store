@@ -4,7 +4,7 @@
 html,body{margin:0;width:100%;min-height:100%;background:#080a16;background:linear-gradient(135deg,var(--bg-a),var(--bg-b));color:#fff;font-family:"Be Vietnam Pro",Arial,sans-serif;overflow-x:hidden}
 body{padding:12px 4.2vw 20px;position:relative}
 .ambient{position:fixed;top:-20%;right:-20%;bottom:-20%;left:-20%;z-index:0;pointer-events:none;--glow-a:245,158,11;--glow-b:124,58,237;background:radial-gradient(ellipse at 20% 5%,rgba(var(--glow-a),.28),transparent 29%),radial-gradient(ellipse at 78% 10%,rgba(var(--glow-b),.36),transparent 32%),radial-gradient(ellipse at 52% 42%,rgba(var(--glow-a),.10),transparent 32%);transition:filter .25s ease,background .35s ease}
-.topbar,.hero,main,footer,.search-wrap{position:relative;z-index:1}
+.topbar,main,footer,.search-wrap{position:relative;z-index:1}
 .topbar{height:56px;display:flex;align-items:center;}
 .brand{display:flex;align-items:center;font-size:19px;font-weight:800;white-space:nowrap;padding:6px 15px;border-radius:28px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px)}
 .brand b{color:#fbbf24}
@@ -16,17 +16,7 @@ body{padding:12px 4.2vw 20px;position:relative}
 .nav button:focus,.round:focus{outline:3px solid #fff;outline-offset:-3px}
 .round{width:42px;height:42px;background:#ffffff18;border:1px solid #ffffff24;font-size:24px;padding:0;flex:0 0 auto}
 .hidden{display:none!important}
-.hero{height:205px;min-height:205px;display:flex;align-items:center;justify-content:space-between;padding:14px 2vw 12px;overflow:hidden}
-.hero-copy{max-width:56%;z-index:2}
 .eyebrow{color:#fbbf24;font-weight:800;letter-spacing:1.7px;font-size:11px}
-.hero h1{font-size:42px;font-size:clamp(34px,4vw,48px);line-height:1.04;margin:9px 0 7px}
-.hero p{font-size:14px;color:#d7d9e5;line-height:1.45;margin:0;max-width:95%}
-.hero-meta{font-size:11px;color:#aab0c2;margin-top:9px}
-.hero-art{width:31%;height:176px;display:flex;align-items:center;justify-content:center;position:relative}
-.hero-banner{position:absolute;top:0;right:0;bottom:0;left:0;background:url("mihd_store_banner.jpg") center/contain no-repeat;opacity:.08;pointer-events:none}
-.hero-art img{position:relative;z-index:1;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:16px;opacity:1;mix-blend-mode:normal;transition:opacity .12s linear}
-.hero-art img.fade-out{opacity:0}
-.hero-art img.image-missing{visibility:hidden}
 .search-wrap{padding:0 2vw 12px}
 .search-wrap input{width:100%;padding:13px 20px;border-radius:24px;border:1px solid #ffffff30;background:#171b2b;color:white;font:15px "Be Vietnam Pro",Arial,sans-serif;outline:none}
 .category{margin:10px 0 20px;scroll-margin-top:8px}
@@ -45,9 +35,13 @@ body{padding:12px 4.2vw 20px;position:relative}
 .app-size{color:#fbbf24;font-size:10px;font-weight:700;margin-top:auto}
 .loading,.empty{padding:55px;text-align:center;color:#bdc3d4}
 .download-overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:#050711c9;display:flex;align-items:center;justify-content:center;padding:24px}
-.download-panel{width:min(520px,90vw);padding:26px 30px 22px;border-radius:22px;background:linear-gradient(145deg,#252b40,#151a2a);border:1px solid #ffffff30;box-shadow:0 20px 70px #000b}
+.download-panel{width:520px;max-width:90vw;padding:26px 30px 22px;border-radius:22px;background:linear-gradient(145deg,#252b40,#151a2a);border:1px solid #ffffff30;box-shadow:0 20px 70px #000b}
 .download-kicker{font-size:10px;letter-spacing:1.8px;font-weight:800;color:#fbbf24}
-.download-panel h2{font-size:24px;margin:9px 0}
+.download-panel h2{font-size:22px;margin:0 0 6px}
+.download-app{display:flex;align-items:center;margin-top:14px}
+.download-app img{width:150px;height:90px;flex-shrink:0;object-fit:contain;border-radius:12px;margin-right:16px}
+.download-info{min-width:0;font-size:12px;line-height:1.6;color:#aeb5c7;word-wrap:break-word}
+#downloadDescription{font-size:13px;line-height:1.45;color:#d4d8e5;margin:10px 0 0;max-height:58px;overflow:hidden}
 .download-status{font-size:13px;color:#d4d8e5;margin:10px 0 17px}
 .download-progress-track{height:10px;border-radius:20px;background:#ffffff20;overflow:hidden}
 .download-progress-bar{height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#ec4899,#7c3aed);border-radius:20px;transition:width .22s linear}
@@ -59,7 +53,7 @@ body{padding:12px 4.2vw 20px;position:relative}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);z-index:40;background:#252b40;border:1px solid #ffffff30;color:white;padding:10px 20px;border-radius:22px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 footer{text-align:center;color:#747d94;font-size:10px;padding:16px}
-@media(max-width:900px){body{padding:9px 3vw 15px}.topbar{}.brand{font-size:14px;padding:5px 9px}.brand-logo{width:30px;height:30px}.nav{max-width:74%}.nav button{padding:8px 9px;font-size:10px}.hero{height:178px;min-height:178px}.hero-art{height:145px}.app-card{flex-basis:150px;min-height:164px}.thumb{height:82px}}
+@media(max-width:900px){body{padding:9px 3vw 15px}.topbar{}.brand{font-size:14px;padding:5px 9px}.brand-logo{width:30px;height:30px}.nav{max-width:74%}.nav button{padding:8px 9px;font-size:10px}.app-card{flex-basis:150px;min-height:164px}.thumb{height:82px}}
 
 .topbar>*+*{margin-left:14px}
 .brand>*+*{margin-left:10px}
@@ -68,3 +62,4 @@ footer{text-align:center;color:#747d94;font-size:10px;padding:16px}
 .download-stats>*+*{margin-left:10px}
 .nav>*+*{margin-left:3px}
 .app-info>*+*{margin-top:4px}
+.topbar{margin-bottom:12px}
