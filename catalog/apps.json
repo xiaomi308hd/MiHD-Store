@@ -65,6 +65,11 @@
         "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/vietmitv.apk"
       },
       {
+        "name": "VietPlayTV",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/vietplay.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/vietplay.apk"
+      },
+      {
         "name": "Luxubu TV",
         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/luxubu.png",
         "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/luxubu.apk"
@@ -73,11 +78,6 @@
         "name": "XemTV",
         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/XemTv.png",
         "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/XemTV_v5.8.8.apk"
-      },
-      {
-        "name": "VietPlayTV",
-        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/vietplay.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/vietplay.apk"
       },
       {
         "name": "VTV Go",
@@ -121,11 +121,6 @@
     "category": "🎬 Ứng dụng Giải Trí",
     "apps": [
       {
-        "name": "Hiếu Gà Phim",
-        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/hieugaphim.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/hieugaphimTV.apk"
-      },
-      {
         "name": "CôBe Phim",
          "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/phimcobe.png",
         "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/phimcobe.apk"
@@ -136,9 +131,19 @@
         "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/rapphim.apk"
       },
       {
+        "name": "Mê Phim",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mephim.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/MePhimTV.apk"
+      },
+      {
         "name": "Film 4K",
         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/film4k.png",
         "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/Film4k.apk"
+      },
+      {
+        "name": "Hiếu Gà Phim",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/hieugaphim.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/hieugaphimTV.apk"
       },
       {
         "name": "VXM Cinema",
@@ -154,11 +159,6 @@
         "name": "NVC Phim",
          "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/nvc.png",
         "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/NVC.apk"
-      },
-      {
-        "name": "Mê Phim",
-        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mephim.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/MePhimTV.apk"
       },
       {
         "name": "Netflix (Cần sử dụng chuột)",
