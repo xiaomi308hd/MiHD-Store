@@ -34,8 +34,18 @@ function safe(value) {
     }[c];
   });
 }
+var glowTimer = null;
+var glowIndex = -1;
 function setGlow(index) {
-  var p = palettes[Math.abs(index) % palettes.length];
+  clearTimeout(glowTimer);
+  glowTimer = setTimeout(function () {
+    applyGlow(Math.abs(index) % palettes.length);
+  }, 180);
+}
+function applyGlow(index) {
+  if (index === glowIndex) return;
+  glowIndex = index;
+  var p = palettes[index];
   var toDark = function toDark(rgb, lift) {
     return rgb.split(",").map(function (v) {
       return Math.round(Number(v) * 0.11 + lift);
@@ -211,7 +221,7 @@ function findCard(index, name) {
 }
 function focusCard(card) {
   if (!card) return;
-  card.focus();
+  card.focus({ preventScroll: true });
   ensureVisible(card);
 }
 function renderAll() {
@@ -226,6 +236,9 @@ function selectCategory(index, appName) {
   if (searchOpen()) $("searchClose").click();
   var card = findCard(index, appName);
   if (!card) return;
+  selectedCategoryIndex = index;
+  markCategory(index);
+  keepCategoryVisible(nav.querySelector('[data-category-index="' + index + '"]'));
   card.focus();
   var section = card.closest(".category");
   window.scrollBy(0, section.getBoundingClientRect().top - 8);
@@ -277,15 +290,15 @@ function makeCard(app, categoryName, flatIndex, sectionIndex) {
   card.dataset.index = flatIndex;
   card.dataset.section = sectionIndex;
   card.dataset.name = app.name;
-  card.innerHTML = "\n    <div class=\"thumb\"><img src=\"".concat(safe(app.thumbnail || ""), "\" alt=\"").concat(safe(app.name || ""), "\" loading=\"lazy\"></div>\n    <div class=\"app-info\">\n      <div class=\"app-name\">").concat(safe(app.name), "</div>\n      <div class=\"app-sub\">").concat(safe(categoryName), "</div>\n      <div class=\"app-size\">OK \xB7 T\u1EA3i v\xE0 c\xE0i \u0111\u1EB7t</div>\n    </div>");
+  card.innerHTML = "\n    <div class=\"thumb\"><img data-src=\"".concat(safe(app.thumbnail || ""), "\" alt=\"").concat(safe(app.name || ""), "\"></div>\n    <div class=\"app-info\">\n      <div class=\"app-name\">").concat(safe(app.name), "</div>\n      <div class=\"app-sub\">").concat(safe(categoryName), "</div>\n      <div class=\"app-size\">OK \xB7 T\u1EA3i v\xE0 c\xE0i \u0111\u1EB7t</div>\n    </div>");
   card.addEventListener("focus", function () {
     activeCard = card;
-    selectedCategoryIndex = sectionIndex;
-    keepCategoryVisible(nav.querySelector('[data-category-index="' + sectionIndex + '"]'));
     setGlow(flatIndex);
-    nav.querySelectorAll("button").forEach(function (item) {
-      item.classList.toggle("active", Number(item.dataset.categoryIndex) === sectionIndex);
-    });
+    if (selectedCategoryIndex !== sectionIndex) {
+      selectedCategoryIndex = sectionIndex;
+      markCategory(sectionIndex);
+      keepCategoryVisible(nav.querySelector('[data-category-index="' + sectionIndex + '"]'));
+    }
   });
   card.addEventListener("click", function () {
     return startDownload(app);
@@ -301,6 +314,29 @@ function makeCard(app, categoryName, flatIndex, sectionIndex) {
   });
   return card;
 }
+var thumbTimer = null;
+function loadThumbs() {
+  thumbTimer = null;
+  var maxTop = window.innerHeight * 1.8;
+  var maxLeft = window.innerWidth * 1.5;
+  var rows = content.querySelectorAll(".app-row");
+  for (var r = 0; r < rows.length; r++) {
+    var rect = rows[r].getBoundingClientRect();
+    if (rect.top > maxTop || rect.bottom < -window.innerHeight) continue;
+    var images = rows[r].querySelectorAll("img[data-src]");
+    for (var i = 0; i < images.length; i++) {
+      if (images[i].parentNode.getBoundingClientRect().left > maxLeft) break;
+      images[i].src = images[i].getAttribute("data-src");
+      images[i].removeAttribute("data-src");
+    }
+  }
+}
+function scheduleThumbs() {
+  if (thumbTimer === null) thumbTimer = setTimeout(loadThumbs, 100);
+}
+// capture = true để bắt cả cuộn ngang của từng hàng
+document.addEventListener("scroll", scheduleThumbs, true);
+window.addEventListener("resize", scheduleThumbs);
 function render(data) {
   var categoryIndices = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : data.map(function (_, index) {
     return index;
@@ -332,6 +368,7 @@ function render(data) {
     content.innerHTML = '<div class="empty">Không có ứng dụng trong danh mục này.</div>';
     return;
   }
+  scheduleThumbs();
   if (focusFirst) {
     var first = content.querySelector(".app-card");
     window.setTimeout(function () {
@@ -415,11 +452,17 @@ $("searchClose").addEventListener("click", function () {
   $("searchToggle").classList.remove("hidden");
   $("searchClose").classList.add("hidden");
   $("search").value = "";
+  clearTimeout(searchTimer);
   renderAll();
   (_content$querySelecto = content.querySelector(".app-card")) === null || _content$querySelecto === void 0 || _content$querySelecto.focus();
 });
+var searchTimer = null;
 $("search").addEventListener("input", function (event) {
-  return searchApps(event.target.value.toLocaleLowerCase().trim());
+  var keyword = event.target.value.toLocaleLowerCase().trim();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(function () {
+    if (searchOpen()) searchApps(keyword);
+  }, 200);
 });
 window.mihdBack = function () {
   var focused = document.activeElement;
@@ -442,7 +485,17 @@ var arrows = {
   39: "right",
   40: "down"
 };
+var lastMove = 0;
 document.addEventListener("keydown", function (event) {
+  // Giữ phím trên remote: giới hạn nhịp để không dồn lệnh gây khựng
+  if (arrows[event.keyCode]) {
+    var now = Date.now();
+    if (event.repeat && now - lastMove < 90) {
+      event.preventDefault();
+      return;
+    }
+    lastMove = now;
+  }
   var focused = document.activeElement;
   var typing = focused === $("search");
   if (event.keyCode === 27 || event.keyCode === 8 && !typing) {

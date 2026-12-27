@@ -13,6 +13,8 @@ import android.os.Bundle
 import android.os.Environment
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -67,10 +69,15 @@ class MainActivity : Activity() {
         web = WebView(this)
         web.setBackgroundColor(android.graphics.Color.rgb(8, 10, 22))
         web.settings.javaScriptEnabled = true
-        web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
         web.webChromeClient = WebChromeClient()
+        val thumbs = ThumbCache(File(cacheDir, "thumbs"))
         web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? = request?.url?.let { thumbs.intercept(it) }
+
             override fun onPageFinished(view: WebView?, url: String?) {
                 pageReady = true
                 web.requestFocus()
