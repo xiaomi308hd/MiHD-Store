@@ -16,6 +16,7 @@ var activeDownloadId = -1;
 var downloadPollTimer = null;
 var currentRaw = "";
 var lastBack = 0;
+var stateSaveTimer = null;
 var $ = function $(id) {
   return document.getElementById(id);
 };
@@ -114,6 +115,42 @@ function formatBytes(bytes) {
   }
   return "".concat(value.toFixed(unit ? 1 : 0), " ").concat(units[unit]);
 }
+
+function getDownloadCounts() {
+  try { return JSON.parse(localStorage.getItem("mihdDownloadCounts") || "{}") || {}; }
+  catch (error) { return {}; }
+}
+function recordDownload(app) {
+  if (!app || !app.name) return;
+  try {
+    var counts = getDownloadCounts();
+    counts[app.name] = Number(counts[app.name] || 0) + 1;
+    localStorage.setItem("mihdDownloadCounts", JSON.stringify(counts));
+  } catch (error) {}
+}
+function arrangeCatalog(data) {
+  var storeCategory = null;
+  var otherCategories = [];
+  data.forEach(function (category) {
+    var name = String(category.category || "");
+    if (!storeCategory && /kho\s*ứng\s*dụng/i.test(name.replace(/[📦]/g, ""))) storeCategory = category;
+    else otherCategories.push(category);
+  });
+  var allApps = [];
+  otherCategories.forEach(function (category) {
+    (category.apps || []).forEach(function (app) { if (app && app.name) allApps.push(app); });
+  });
+  var counts = getDownloadCounts();
+  var ranked = allApps.slice().sort(function (a, b) {
+    return Number(counts[b.name] || 0) - Number(counts[a.name] || 0);
+  });
+  var recommended = ranked.filter(function (app) { return Number(counts[app.name] || 0) > 0; }).slice(0, 12);
+  if (!recommended.length) recommended = ranked.slice(0, 12);
+  var result = [{ category: "⭐ Khuyên Dùng", apps: recommended }].concat(otherCategories);
+  if (storeCategory) result.push(storeCategory);
+  return result;
+}
+
 function startDownload(app) {
   if (!app || !app.file) {
     toast("Ứng dụng này chưa có liên kết tải APK.");
@@ -136,6 +173,7 @@ function startDownload(app) {
       $("downloadCancel").textContent = "Đóng";
       return;
     }
+    recordDownload(app);
     activeDownloadId = id;
     $("downloadCancel").textContent = "Hủy tải";
     pollDownload();
@@ -248,6 +286,7 @@ function focusNav() {
   window.scrollTo(0, 0);
   var button = nav.querySelector('[data-category-index="' + selectedCategoryIndex + '"]');
   if (button) button.focus();
+  saveState();
 }
 function keepCategoryVisible(button) {
   if (!button || !nav) return;
@@ -299,6 +338,7 @@ function makeCard(app, categoryName, flatIndex, sectionIndex) {
       markCategory(sectionIndex);
       keepCategoryVisible(nav.querySelector('[data-category-index="' + sectionIndex + '"]'));
     }
+    saveState();
   });
   card.addEventListener("click", function () {
     return startDownload(app);
@@ -335,7 +375,15 @@ function scheduleThumbs() {
   if (thumbTimer === null) thumbTimer = setTimeout(loadThumbs, 100);
 }
 // capture = true để bắt cả cuộn ngang của từng hàng
-document.addEventListener("scroll", scheduleThumbs, true);
+document.addEventListener("scroll", function () {
+  scheduleThumbs();
+  // Lưu vị trí cuộn để quay lại đúng khu vực sau khi Android đóng trình cài đặt.
+  if (stateSaveTimer !== null) clearTimeout(stateSaveTimer);
+  stateSaveTimer = setTimeout(function () {
+    stateSaveTimer = null;
+    saveState();
+  }, 250);
+}, true);
 window.addEventListener("resize", scheduleThumbs);
 function render(data) {
   var categoryIndices = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : data.map(function (_, index) {
@@ -544,7 +592,7 @@ function parseCatalog(raw) {
   })) {
     throw new Error("apps.json không đúng cấu trúc");
   }
-  return data;
+  return arrangeCatalog(data);
 }
 function categoryByName(name) {
   for (var i = 0; i < appData.length; i++) {
@@ -556,7 +604,8 @@ function saveState() {
   if (!window.MiHD.saveState || !appData[selectedCategoryIndex]) return;
   window.MiHD.saveState(JSON.stringify({
     category: appData[selectedCategoryIndex].category,
-    app: activeCard ? activeCard.dataset.name : ""
+    app: activeCard ? activeCard.dataset.name : "",
+    scrollY: window.scrollY || window.pageYOffset || 0
   }));
 }
 
@@ -571,19 +620,20 @@ window.onRemoteCatalog = function (raw) {
   }
   var category = appData[selectedCategoryIndex] && appData[selectedCategoryIndex].category;
   var appName = activeCard ? activeCard.dataset.name : "";
+  var previousScrollY = window.scrollY || window.pageYOffset || 0;
   window.MiHD.saveCatalog(raw);
   currentRaw = raw;
   appData = data;
   if (searchOpen()) $("searchClose").click();
   selectedCategoryIndex = categoryByName(category);
   makeNav();
-  if (downloadOpen()) {
-    renderAll();
-    activeCard = findCard(selectedCategoryIndex, appName);
-  } else {
-    renderAll();
-    selectCategory(selectedCategoryIndex, appName);
-  }
+  renderAll();
+  activeCard = findCard(selectedCategoryIndex, appName);
+  window.requestAnimationFrame(function () {
+    window.scrollTo(0, previousScrollY);
+    if (activeCard && document.contains(activeCard)) activeCard.focus({ preventScroll: true });
+    markCategory(selectedCategoryIndex);
+  });
 };
 window.mihdResume = function () {
   if (downloadOpen()) $("downloadCancel").focus();else if (!searchOpen() && document.activeElement === document.body) {
@@ -607,6 +657,14 @@ function load() {
     window.setTimeout(function () {
       // Mở mới: đứng ở đầu trang. Sau khi cài: quay lại đúng hàng đang chọn.
       if (state.category) selectCategory(selectedCategoryIndex, state.app);else focusCard(content.querySelector(".app-card"));
+      if (Number.isFinite(Number(state.scrollY))) {
+        window.setTimeout(function () {
+          window.scrollTo(0, Math.max(0, Number(state.scrollY)));
+          activeCard = findCard(selectedCategoryIndex, state.app || "");
+          if (activeCard) activeCard.focus({ preventScroll: true });
+          markCategory(selectedCategoryIndex);
+        }, 80);
+      }
     }, 40);
   } catch (error) {
     content.innerHTML = '<div class="empty">Không đọc được dữ liệu ứng dụng: ' + safe(error.message || error) + '</div>';

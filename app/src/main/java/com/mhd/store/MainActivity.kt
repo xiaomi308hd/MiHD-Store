@@ -209,7 +209,7 @@ class MainActivity : Activity() {
         fun takeState(): String {
             val fresh = System.currentTimeMillis() - prefs.getLong("time", 0L) < 30 * 60 * 1000L
             val state = if (fresh) prefs.getString("state", "") ?: "" else ""
-            prefs.edit().clear().apply()
+            prefs.edit().remove("state").remove("time").apply()
             return state
         }
 
