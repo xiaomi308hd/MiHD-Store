@@ -116,53 +116,31 @@ function formatBytes(bytes) {
   return "".concat(value.toFixed(unit ? 1 : 0), " ").concat(units[unit]);
 }
 
-function getDownloadCounts() {
-  try { return JSON.parse(localStorage.getItem("mihdDownloadCounts") || "{}") || {}; }
-  catch (error) { return {}; }
-}
-function recordDownload(app) {
-  if (!app || !app.name) return;
-  try {
-    var counts = getDownloadCounts();
-    counts[app.name] = Number(counts[app.name] || 0) + 1;
-    localStorage.setItem("mihdDownloadCounts", JSON.stringify(counts));
-  } catch (error) {}
-}
-function getAllRecommendedCandidates(data) {
-  var apps = [];
-  data.forEach(function (category) {
-    if (/kho\s*ứng\s*dụng/i.test(String(category.category || "").replace(/[📦]/g, ""))) return;
-    (category.apps || []).forEach(function (app) {
-      if (app && app.name && !apps.some(function (item) { return item.name === app.name; })) apps.push(app);
-    });
-  });
-  return apps;
+function isRecommendedApp(app) {
+  if (!app) return false;
+  function enabled(value) {
+    if (value === true || value === 1) return true;
+    if (typeof value === "string") return /^(true|1|yes|favorite|favourite|recommend|recommended)$/i.test(value.trim());
+    return false;
+  }
+  return enabled(app.favorite) || enabled(app.recommend);
 }
 function arrangeCatalog(data) {
   var storeCategory = null;
   var otherCategories = [];
+  var recommended = [];
   data.forEach(function (category) {
     var name = String(category.category || "");
-    if (!storeCategory && /kho\s*ứng\s*dụng/i.test(name.replace(/[📦]/g, ""))) storeCategory = category;
-    else otherCategories.push(category);
+    if (/kho\s*ứng\s*dụng/i.test(name.replace(/[📦]/g, ""))) {
+      if (!storeCategory) storeCategory = category;
+      return;
+    }
+    if (/khuyên\s*dùng/i.test(name.replace(/[⭐]/g, ""))) return;
+    otherCategories.push(category);
+    (Array.isArray(category.apps) ? category.apps : []).forEach(function (app) {
+      if (app && app.name && isRecommendedApp(app)) recommended.push(app);
+    });
   });
-  var allApps = getAllRecommendedCandidates(otherCategories);
-  var savedNames = null;
-  try {
-    var raw = localStorage.getItem("mihdRecommendedApps");
-    if (raw !== null) savedNames = JSON.parse(raw);
-  } catch (error) { savedNames = null; }
-  var recommended;
-  if (Array.isArray(savedNames)) {
-    recommended = savedNames.map(function (name) {
-      return allApps.find(function (app) { return app.name === name; });
-    }).filter(Boolean);
-  } else {
-    var counts = getDownloadCounts();
-    recommended = allApps.slice().sort(function (a, b) {
-      return Number(counts[b.name] || 0) - Number(counts[a.name] || 0);
-    }).slice(0, 12);
-  }
   var result = [{ category: "⭐ Khuyên Dùng", apps: recommended }].concat(otherCategories);
   if (storeCategory) result.push(storeCategory);
   return result;
@@ -190,7 +168,6 @@ function startDownload(app) {
       $("downloadCancel").textContent = "Đóng";
       return;
     }
-    recordDownload(app);
     activeDownloadId = id;
     $("downloadCancel").textContent = "Hủy tải";
     pollDownload();
@@ -320,85 +297,6 @@ function keepCategoryVisible(button) {
     nav.scrollLeft = Math.max(0, target);
   });
 }
-function recommendedOrder() {
-  return appData[0] && appData[0].category === "⭐ Khuyên Dùng" ? appData[0].apps.slice() : [];
-}
-function allCatalogApps() {
-  var apps = [];
-  appData.forEach(function (category, index) {
-    if (index === 0 || /kho\s*ứng\s*dụng/i.test(String(category.category || "").replace(/[📦]/g, ""))) return;
-    (category.apps || []).forEach(function (app) {
-      if (app && app.name && !apps.some(function (item) { return item.name === app.name; })) apps.push(app);
-    });
-  });
-  return apps;
-}
-function saveRecommendedSelection(list) {
-  appData[0].apps = list;
-  try { localStorage.setItem("mihdRecommendedApps", JSON.stringify(list.map(function (app) { return app.name; }))); } catch (error) {}
-}
-function openRecommendedManager() {
-  var selected = recommendedOrder();
-  var selectedNames = selected.map(function (app) { return app.name; });
-  var all = allCatalogApps();
-  var ordered = selected.concat(all.filter(function (app) { return selectedNames.indexOf(app.name) === -1; }));
-  var overlay = $("recommendManager");
-  var body = $("recommendList");
-  body.innerHTML = "";
-  ordered.forEach(function (app) {
-    var selectedIndex = selectedNames.indexOf(app.name);
-    var item = document.createElement("div");
-    item.className = "recommend-item" + (selectedIndex >= 0 ? " is-selected" : "");
-    var name = document.createElement("span");
-    name.className = "recommend-name";
-    name.textContent = app.name;
-    var toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "recommend-toggle";
-    toggle.textContent = selectedIndex >= 0 ? "✓ Đang chọn" : "+ Thêm";
-    toggle.setAttribute("aria-label", selectedIndex >= 0 ? "Bỏ khỏi Khuyên Dùng: " + app.name : "Thêm vào Khuyên Dùng: " + app.name);
-    toggle.addEventListener("click", function () {
-      var next = recommendedOrder();
-      var at = next.findIndex(function (entry) { return entry.name === app.name; });
-      if (at >= 0) next.splice(at, 1); else next.push(app);
-      saveRecommendedSelection(next);
-      openRecommendedManager();
-    });
-    item.appendChild(name);
-    if (selectedIndex >= 0) {
-      var up = document.createElement("button");
-      up.type = "button"; up.textContent = "▲"; up.disabled = selectedIndex === 0;
-      up.setAttribute("aria-label", "Đưa lên: " + app.name);
-      up.addEventListener("click", function () { moveRecommended(selectedIndex, -1); });
-      var down = document.createElement("button");
-      down.type = "button"; down.textContent = "▼"; down.disabled = selectedIndex === selected.length - 1;
-      down.setAttribute("aria-label", "Đưa xuống: " + app.name);
-      down.addEventListener("click", function () { moveRecommended(selectedIndex, 1); });
-      item.appendChild(up); item.appendChild(down);
-    }
-    item.appendChild(toggle);
-    body.appendChild(item);
-  });
-  overlay.classList.remove("hidden");
-  var first = body.querySelector(".recommend-toggle") || body.querySelector("button:not(:disabled)");
-  if (first) first.focus(); else $("recommendClose").focus();
-}
-function moveRecommended(index, direction) {
-  var list = recommendedOrder();
-  var target = index + direction;
-  if (target < 0 || target >= list.length) return;
-  var temp = list[index]; list[index] = list[target]; list[target] = temp;
-  saveRecommendedSelection(list);
-  openRecommendedManager();
-}
-function closeRecommendedManager() {
-  $("recommendManager").classList.add("hidden");
-  renderAll();
-  var manageButton = sectionOf(0) && sectionOf(0).querySelector(".manage-recommend");
-  if (manageButton) manageButton.focus();
-  else focusCard(content.querySelector(".app-card"));
-}
-$("recommendClose").addEventListener("click", closeRecommendedManager);
 
 function makeNav() {
   nav.innerHTML = "";
@@ -498,9 +396,7 @@ function render(data) {
     var section = document.createElement("section");
     section.className = "category";
     section.dataset.categoryIndex = categoryIndex;
-    section.innerHTML = "\n      <div class=\"category-head\">\n        <h2>".concat(safe(categoryName), "</h2>\n        <span>").concat(apps.length, " \u1EE9ng d\u1EE5ng</span>\n        ").concat(categoryIndex === 0 && categoryName === "⭐ Khuyên Dùng" ? '<button class="manage-recommend" type="button">Sắp xếp</button>' : "", "\n      </div>\n      <div class=\"app-row\" role=\"list\"></div>");
-    var manageButton = section.querySelector(".manage-recommend");
-    if (manageButton) manageButton.addEventListener("click", openRecommendedManager);
+    section.innerHTML = "\n      <div class=\"category-head\">\n        <h2>".concat(safe(categoryName), "</h2>\n        <span>").concat(apps.length, " ứng dụng</span>\n      </div>\n      <div class=\"app-row\" role=\"list\"></div>");
     var row = section.querySelector(".app-row");
     apps.forEach(function (app) {
       if (!app || !app.name) return;
@@ -581,14 +477,6 @@ function moveNavFocus(button, direction) {
   var buttons = Array.prototype.slice.call(nav.querySelectorAll("button"));
   var index = buttons.indexOf(button);
   if (direction === "down") {
-    var categoryIndex = Number(button.dataset.categoryIndex);
-    if (categoryIndex === 0) {
-      var manageButton = sectionOf(0) && sectionOf(0).querySelector(".manage-recommend");
-      if (manageButton) {
-        manageButton.focus();
-        return;
-      }
-    }
     focusCard(activeCard && document.contains(activeCard) ? activeCard : content.querySelector(".app-card"));
     return;
   }
@@ -621,9 +509,7 @@ $("search").addEventListener("input", function (event) {
 });
 window.mihdBack = function () {
   var focused = document.activeElement;
-  if (!$("recommendManager").classList.contains("hidden")) {
-    closeRecommendedManager();
-  } else if (downloadOpen()) {
+  if (downloadOpen()) {
     $("downloadCancel").click();
   } else if (searchOpen()) {
     $("searchClose").click();
@@ -643,47 +529,6 @@ var arrows = {
   40: "down"
 };
 var lastMove = 0;
-function recommendManagerOpen() {
-  return !$("recommendManager").classList.contains("hidden");
-}
-function moveRecommendManagerFocus(direction) {
-  var overlay = $("recommendManager");
-  var rows = Array.prototype.slice.call(overlay.querySelectorAll(".recommend-item"));
-  var closeButton = $("recommendClose");
-  var focused = document.activeElement;
-  if (focused === closeButton) {
-    if (direction === "up" && rows.length) {
-      var lastRowButtons = rows[rows.length - 1].querySelectorAll("button:not(:disabled)");
-      if (lastRowButtons.length) lastRowButtons[lastRowButtons.length - 1].focus();
-    }
-    return;
-  }
-  var row = focused && focused.closest ? focused.closest(".recommend-item") : null;
-  if (!row) {
-    closeButton.focus();
-    return;
-  }
-  var rowIndex = rows.indexOf(row);
-  var buttons = Array.prototype.slice.call(row.querySelectorAll("button:not(:disabled)"));
-  var buttonIndex = buttons.indexOf(focused);
-  if (direction === "left" || direction === "right") {
-    var nextIndex = buttonIndex + (direction === "right" ? 1 : -1);
-    if (buttons[nextIndex]) buttons[nextIndex].focus();
-    return;
-  }
-  var nextRowIndex = rowIndex + (direction === "down" ? 1 : -1);
-  if (nextRowIndex < 0) {
-    var firstCategory = nav.querySelector('[data-category-index="0"]');
-    if (firstCategory) firstCategory.focus();
-    return;
-  }
-  if (nextRowIndex >= rows.length) {
-    closeButton.focus();
-    return;
-  }
-  var nextButtons = rows[nextRowIndex].querySelectorAll("button:not(:disabled)");
-  if (nextButtons.length) nextButtons[Math.min(Math.max(buttonIndex, 0), nextButtons.length - 1)].focus();
-}
 document.addEventListener("keydown", function (event) {
   // Giữ phím trên remote: giới hạn nhịp để không dồn lệnh gây khựng
   if (arrows[event.keyCode]) {
@@ -703,11 +548,6 @@ document.addEventListener("keydown", function (event) {
   }
   var direction = arrows[event.keyCode];
   if (!direction) return;
-  if (recommendManagerOpen()) {
-    event.preventDefault();
-    moveRecommendManagerFocus(direction);
-    return;
-  }
   if (downloadOpen()) {
     event.preventDefault();
     $("downloadCancel").focus();
@@ -717,14 +557,6 @@ document.addEventListener("keydown", function (event) {
   if (card) {
     event.preventDefault();
     moveCardFocus(card, direction);
-  } else if (focused && focused.classList && focused.classList.contains("manage-recommend")) {
-    event.preventDefault();
-    if (direction === "up") {
-      var firstNavButton = nav.querySelector('[data-category-index="0"]');
-      if (firstNavButton) firstNavButton.focus();
-    } else if (direction === "down") {
-      focusCard(sectionOf(0) && sectionOf(0).querySelector(".app-card"));
-    }
   } else if (focused && focused.parentNode === nav) {
     event.preventDefault();
     moveNavFocus(focused, direction);

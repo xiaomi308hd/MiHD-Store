@@ -28,3 +28,18 @@ The first APK install may require enabling “Install unknown apps” for MiHD S
 
 ## GitHub Actions
 Create a repository, upload the project contents, then open Actions → Build MiHD Store APK → Run workflow. The APK is available in the workflow Artifacts.
+
+## Khuyên Dùng
+
+Danh mục **⭐ Khuyên Dùng** được tạo tự động từ `catalog/apps.json`. Để đưa một ứng dụng vào danh mục này, thêm một trong hai thuộc tính vào object ứng dụng:
+
+```json
+{
+  "name": "Tên ứng dụng",
+  "thumbnail": "https://example.com/app.png",
+  "file": "https://example.com/app.apk",
+  "favorite": true
+}
+```
+
+Hoặc dùng `"recommend": true`. Chỉ cần một trong hai thuộc tính là `true`. Thứ tự hiển thị trong **Khuyên Dùng** theo thứ tự ứng dụng trong `apps.json` (thứ tự danh mục, rồi thứ tự ứng dụng). Xóa thuộc tính hoặc đặt thành `false` để bỏ ứng dụng khỏi danh mục.
