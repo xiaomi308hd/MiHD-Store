@@ -5,7 +5,8 @@
       {
         "name": "MiHD Store",
         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mhdstore.jpg",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/mhdstore.apk"
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/mhdstore.apk",
+        "favorite": true
       },
       {
         "name": "Ms Store",
@@ -41,12 +42,14 @@
       {
         "name": "TizenTube TV Quốc Tế",
         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/Youtube tizen.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/TizenTube.apk"
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/TizenTube.apk",
+        "favorite": true
       },
       {
         "name": "YouTube TV Nội Địa",
         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/Youtube.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/youtube.apk"
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/youtube.apk",
+        "favorite": true
       },
       {
         "name": "SmartTube",
@@ -62,7 +65,8 @@
       {
         "name": "MiHD TV",
         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mihdtv.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/mitv.apk"
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/mitv.apk",
+        "favorite": true
       },
       {
         "name": "VietMi TV",
@@ -127,13 +131,15 @@
     "apps": [
       {
         "name": "CôBe Phim",
-         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/phimcobe.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/phimcobe.apk"
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/phimcobe.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/phimcobe.apk",
+        "favorite": true
       },
       {
         "name": "Rạp Phim",
-         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/rapphim.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/rapphim.apk"
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/rapphim.png",
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/rapphim.apk",
+        "favorite": true
       },
       {
         "name": "Mê Phim",
@@ -152,17 +158,17 @@
       },
       {
         "name": "VXM Cinema",
-         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/vxmcinema.png",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/vxmcinema.png",
         "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/vxmcinema.apk"
       },
       {
         "name": "HHPandaTV",
-         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/HHPandaTV.png",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/HHPandaTV.png",
         "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/HHPandaTV.apk"
       },
       {
         "name": "NVC Phim",
-         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/nvc.png",
+        "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/nvc.png",
         "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/NVC.apk"
       },
       {
@@ -178,7 +184,8 @@
       {
         "name": "Tiktok AndroidTV",
         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/tiktok.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/tiktoklite.apk"
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/tiktoklite.apk",
+        "favorite": true
       }
     ]
   },
@@ -189,12 +196,14 @@
       {
         "name": "MHD Sports",
         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/mhd-sports.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/misp.apk"
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/misp.apk",
+        "favorite": true
       },
       {
         "name": "Get Out",
         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/getout.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/getout.apk"
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/getout.apk",
+        "favorite": true
       },
       {
         "name": "Lậu TV",
@@ -261,7 +270,8 @@
       {
         "name": "Khóa Trẻ Em",
         "thumbnail": "https://raw.githubusercontent.com/xiaomi308hd/thumbnail/main/lockkids.png",
-        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/lockkids.apk"
+        "file": "https://github.com/xiaomi308hd/apps/raw/refs/heads/main/lockkids.apk",
+        "favorite": true
       },
       {
         "name": "Mix Plorer",
