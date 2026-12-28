@@ -380,8 +380,8 @@ function openRecommendedManager() {
     body.appendChild(item);
   });
   overlay.classList.remove("hidden");
-  var first = body.querySelector("button:not(:disabled)");
-  if (first) first.focus();
+  var first = body.querySelector(".recommend-toggle") || body.querySelector("button:not(:disabled)");
+  if (first) first.focus(); else $("recommendClose").focus();
 }
 function moveRecommended(index, direction) {
   var list = recommendedOrder();
@@ -394,7 +394,9 @@ function moveRecommended(index, direction) {
 function closeRecommendedManager() {
   $("recommendManager").classList.add("hidden");
   renderAll();
-  selectCategory(0);
+  var manageButton = sectionOf(0) && sectionOf(0).querySelector(".manage-recommend");
+  if (manageButton) manageButton.focus();
+  else focusCard(content.querySelector(".app-card"));
 }
 $("recommendClose").addEventListener("click", closeRecommendedManager);
 
@@ -579,6 +581,14 @@ function moveNavFocus(button, direction) {
   var buttons = Array.prototype.slice.call(nav.querySelectorAll("button"));
   var index = buttons.indexOf(button);
   if (direction === "down") {
+    var categoryIndex = Number(button.dataset.categoryIndex);
+    if (categoryIndex === 0) {
+      var manageButton = sectionOf(0) && sectionOf(0).querySelector(".manage-recommend");
+      if (manageButton) {
+        manageButton.focus();
+        return;
+      }
+    }
     focusCard(activeCard && document.contains(activeCard) ? activeCard : content.querySelector(".app-card"));
     return;
   }
@@ -611,7 +621,9 @@ $("search").addEventListener("input", function (event) {
 });
 window.mihdBack = function () {
   var focused = document.activeElement;
-  if (downloadOpen()) {
+  if (!$("recommendManager").classList.contains("hidden")) {
+    closeRecommendedManager();
+  } else if (downloadOpen()) {
     $("downloadCancel").click();
   } else if (searchOpen()) {
     $("searchClose").click();
@@ -631,6 +643,47 @@ var arrows = {
   40: "down"
 };
 var lastMove = 0;
+function recommendManagerOpen() {
+  return !$("recommendManager").classList.contains("hidden");
+}
+function moveRecommendManagerFocus(direction) {
+  var overlay = $("recommendManager");
+  var rows = Array.prototype.slice.call(overlay.querySelectorAll(".recommend-item"));
+  var closeButton = $("recommendClose");
+  var focused = document.activeElement;
+  if (focused === closeButton) {
+    if (direction === "up" && rows.length) {
+      var lastRowButtons = rows[rows.length - 1].querySelectorAll("button:not(:disabled)");
+      if (lastRowButtons.length) lastRowButtons[lastRowButtons.length - 1].focus();
+    }
+    return;
+  }
+  var row = focused && focused.closest ? focused.closest(".recommend-item") : null;
+  if (!row) {
+    closeButton.focus();
+    return;
+  }
+  var rowIndex = rows.indexOf(row);
+  var buttons = Array.prototype.slice.call(row.querySelectorAll("button:not(:disabled)"));
+  var buttonIndex = buttons.indexOf(focused);
+  if (direction === "left" || direction === "right") {
+    var nextIndex = buttonIndex + (direction === "right" ? 1 : -1);
+    if (buttons[nextIndex]) buttons[nextIndex].focus();
+    return;
+  }
+  var nextRowIndex = rowIndex + (direction === "down" ? 1 : -1);
+  if (nextRowIndex < 0) {
+    var firstCategory = nav.querySelector('[data-category-index="0"]');
+    if (firstCategory) firstCategory.focus();
+    return;
+  }
+  if (nextRowIndex >= rows.length) {
+    closeButton.focus();
+    return;
+  }
+  var nextButtons = rows[nextRowIndex].querySelectorAll("button:not(:disabled)");
+  if (nextButtons.length) nextButtons[Math.min(Math.max(buttonIndex, 0), nextButtons.length - 1)].focus();
+}
 document.addEventListener("keydown", function (event) {
   // Giữ phím trên remote: giới hạn nhịp để không dồn lệnh gây khựng
   if (arrows[event.keyCode]) {
@@ -650,6 +703,11 @@ document.addEventListener("keydown", function (event) {
   }
   var direction = arrows[event.keyCode];
   if (!direction) return;
+  if (recommendManagerOpen()) {
+    event.preventDefault();
+    moveRecommendManagerFocus(direction);
+    return;
+  }
   if (downloadOpen()) {
     event.preventDefault();
     $("downloadCancel").focus();
@@ -659,6 +717,14 @@ document.addEventListener("keydown", function (event) {
   if (card) {
     event.preventDefault();
     moveCardFocus(card, direction);
+  } else if (focused && focused.classList && focused.classList.contains("manage-recommend")) {
+    event.preventDefault();
+    if (direction === "up") {
+      var firstNavButton = nav.querySelector('[data-category-index="0"]');
+      if (firstNavButton) firstNavButton.focus();
+    } else if (direction === "down") {
+      focusCard(sectionOf(0) && sectionOf(0).querySelector(".app-card"));
+    }
   } else if (focused && focused.parentNode === nav) {
     event.preventDefault();
     moveNavFocus(focused, direction);
